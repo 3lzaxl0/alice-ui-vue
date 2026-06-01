@@ -4,6 +4,7 @@ import { Calendar as CalendarIcon, X } from 'lucide-vue-next'
 import AliceLabel from '../Label/Label.vue'
 import AliceCalendarRange from '../Calendar/CalendarRange.vue'
 import AliceButton from '../Button/Button.vue'
+import AlicePopover from '../Popover/Popover.vue'
 
 defineOptions({
   name: 'AliceDateRangePicker',
@@ -18,12 +19,16 @@ interface Props {
   error?: boolean
   displayFormat?: string
   required?: boolean
+  placement?: 'bottom-left' | 'bottom-right' | 'bottom-center' | 'top-left' | 'top-right' | 'top-center'
+  mobileFullscreen?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
   displayFormat: 'DD/MM/YYYY',
   placeholder: 'DD/MM/YYYY - DD/MM/YYYY',
   required: false,
+  placement: 'bottom-left',
+  mobileFullscreen: true,
 })
 
 const emit = defineEmits<{
@@ -55,71 +60,74 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside))
       {{ label }}
     </AliceLabel>
 
-    <div
-      class="h-alice-input-height px-3 bg-white dark:bg-white/5 border flex items-center gap-2 transition-all duration-300 rounded-alice-md relative w-full group/input cursor-pointer"
-      :class="[
-        isOpen
-          ? 'border-primary-500 ring-2 ring-primary-500/20'
-          : 'border-gray-200 dark:border-slate-700 hover:border-primary-500/50',
-        disabled ? 'opacity-50 cursor-not-allowed bg-gray-50 dark:bg-slate-900' : '',
-        error ? 'border-error-500 focus-within:border-error-500 focus-within:ring-error-500/20' : '',
-      ]"
-      @click="!disabled && toggleCalendar()"
+    <AlicePopover
+      v-model="isOpen"
+      :placement="placement"
+      :mobile-fullscreen="mobileFullscreen"
+      :close-on-click="false"
+      trigger-class="w-full"
     >
-      <!-- ReadOnly Text Display -->
-      <div
-        class="flex-1 text-sm font-mono truncate"
-        :class="[
-          !displayText ? 'text-gray-400 dark:text-gray-500' : 'text-gray-900 dark:text-white',
-        ]"
-      >
-        {{ displayText || placeholder }}
-      </div>
+      <template #trigger>
+        <div
+          class="h-alice-input-height px-3 bg-white dark:bg-white/5 border flex items-center gap-2 transition-all duration-300 rounded-alice-md relative w-full group/input"
+          :class="[
+            isOpen
+              ? 'border-primary-500 ring-2 ring-primary-500/20'
+              : 'border-gray-200 dark:border-slate-700 hover:border-primary-500/50',
+            disabled ? 'opacity-50 cursor-not-allowed bg-gray-50 dark:bg-slate-900 pointer-events-none' : 'cursor-pointer',
+            error ? 'border-error-500 focus-within:border-error-500 focus-within:ring-error-500/20' : '',
+          ]"
+        >
+          <!-- ReadOnly Text Display -->
+          <div
+            class="flex-1 text-sm font-mono truncate"
+            :class="[
+              !displayText ? 'text-gray-400 dark:text-gray-500' : 'text-gray-900 dark:text-white',
+            ]"
+          >
+            {{ displayText || placeholder }}
+          </div>
 
-      <!-- Actions Area -->
-      <div class="flex items-center gap-1">
-        <!-- Clear Action -->
-        <AliceButton
-          v-if="modelValue && !disabled"
-          variant="primary" design="ghost-subtle"
-          size="icon-sm"
-          :icon-size="14"
-          @click.stop="clearRange"
-          class="hover:text-error-500 hover:bg-error-50 dark:hover:bg-error-900/20 text-gray-400"
-          tabindex="-1"
-          :icon="X"
-        />
+          <!-- Actions Area -->
+          <div class="flex items-center gap-1">
+            <!-- Clear Action -->
+            <AliceButton
+              v-if="modelValue && !disabled"
+              variant="primary" design="ghost-subtle"
+              size="icon-sm"
+              :icon-size="14"
+              @click.stop="clearRange"
+              class="hover:text-error-500 hover:bg-error-50 dark:hover:bg-error-900/20 text-gray-400"
+              tabindex="-1"
+              :icon="X"
+            />
 
-        <!-- Divider -->
-        <div v-if="!disabled" class="w-px h-4 bg-gray-100 dark:bg-slate-700 mx-0.5"></div>
+            <!-- Divider -->
+            <div v-if="!disabled" class="w-px h-4 bg-gray-100 dark:bg-slate-700 mx-0.5"></div>
 
-        <!-- Calendar Button -->
-        <AliceButton
-          variant="primary" design="ghost-subtle"
-          size="icon-sm"
-          :icon-size="16"
-          @click.stop="toggleCalendar"
-          class="text-gray-400 hover:text-primary-500 hover:bg-primary-50 dark:hover:bg-primary-900/20"
-          :class="{
-            'text-primary-500 bg-primary-50 dark:bg-primary-900/20': isOpen,
-            'cursor-not-allowed opacity-50': disabled,
-          }"
-          :disabled="disabled"
-          tabindex="-1"
-          title="Abrir calendario"
-          :icon="CalendarIcon"
-        />
-      </div>
-    </div>
+            <!-- Calendar Button -->
+            <AliceButton
+              variant="primary" design="ghost-subtle"
+              size="icon-sm"
+              :icon-size="16"
+              @click.stop="toggleCalendar"
+              class="text-gray-400 hover:text-primary-500 hover:bg-primary-50 dark:hover:bg-primary-900/20"
+              :class="{
+                'text-primary-500 bg-primary-50 dark:bg-primary-900/20': isOpen,
+                'cursor-not-allowed opacity-50': disabled,
+              }"
+              :disabled="disabled"
+              tabindex="-1"
+              title="Abrir calendario"
+              :icon="CalendarIcon"
+            />
+          </div>
+        </div>
+      </template>
 
-    <!-- Calendar Dropdown -->
-    <transition name="alice-pop">
-      <div
-        v-if="isOpen"
-        class="absolute z-alice-modal top-full right-0 md:left-0 md:right-auto mt-1 p-4 bg-white dark:bg-slate-900 border border-gray-100 dark:border-white/10 shadow-xl rounded-alice-lg origin-top min-w-max"
-      >
+      <template #default>
         <AliceCalendarRange :model-value="modelValue" @update:model-value="selectRange" />
-      </div>
-    </transition>
+      </template>
+    </AlicePopover>
   </div>
 </template>

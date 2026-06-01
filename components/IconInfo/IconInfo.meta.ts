@@ -21,14 +21,22 @@ export const iconInfoMeta: ComponentDoc = {
   ],
   codeTemplate: (opts) => {
     const attrs: string[] = []
-    if (opts.hasIcon) attrs.push('  :icon="Calendar"')
-    attrs.push(`  label="${opts.label || 'FECHA'}"`)
-    attrs.push(`  value="${opts.value || '29 de Mayo, 2026'}"`)
-    if (opts.variant !== 'default') attrs.push(`  variant="${opts.variant}"`)
-    if (opts.layout !== 'vertical') attrs.push(`  layout="${opts.layout}"`)
+    if (opts.hasIcon) attrs.push('    :icon="Calendar"')
+    attrs.push(`    label="${opts.label || 'FECHA'}"`)
+    attrs.push(`    value="${opts.value || '29 de Mayo, 2026'}"`)
+    if (opts.variant !== 'default') attrs.push(`    variant="${opts.variant}"`)
+    if (opts.layout !== 'vertical') attrs.push(`    layout="${opts.layout}"`)
 
-    const attrsStr = attrs.length > 0 ? '\n' + attrs.join('\n') + '\n' : ' '
-    return `<AliceIconInfo${attrsStr}/>`
+    const attrsStr = attrs.length > 0 ? '\n' + attrs.join('\n') + '\n  ' : ' '
+    const iconImport = opts.hasIcon ? "\nimport { Calendar } from 'lucide-vue-next'" : ""
+
+    return `<script setup lang="ts">
+import { AliceIconInfo } from '@shared/alice-ui'${iconImport}
+</script>
+
+<template>
+  <AliceIconInfo${attrsStr}/>
+</template>`
   },
   showcaseSections: [
     {

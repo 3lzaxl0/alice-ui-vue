@@ -28,20 +28,29 @@ export const cardMeta: ComponentDoc = {
   ],
   codeTemplate: (opts) => {
     const attrs: string[] = []
-    if (opts.title) attrs.push(`  title="${opts.title}"`)
-    if (opts.subtitle) attrs.push(`  subtitle="${opts.subtitle}"`)
-    if (opts.radius !== 'lg') attrs.push(`  radius="${opts.radius}"`)
-    if (opts.shadow !== 'sm') attrs.push(`  shadow="${opts.shadow}"`)
-    if (opts.alignTitle !== 'left') attrs.push(`  align-title="${opts.alignTitle}"`)
-    if (opts.interactive === true) attrs.push(`  :interactive="true"`)
-    if (opts.active === true) attrs.push(`  :active="true"`)
-    if (opts.loading === true) attrs.push(`  :loading="true"`)
+    if (opts.title) attrs.push(`    title="${opts.title}"`)
+    if (opts.subtitle) attrs.push(`    subtitle="${opts.subtitle}"`)
+    if (opts.radius !== 'lg') attrs.push(`    radius="${opts.radius}"`)
+    if (opts.shadow !== 'sm') attrs.push(`    shadow="${opts.shadow}"`)
+    if (opts.alignTitle !== 'left') attrs.push(`    align-title="${opts.alignTitle}"`)
+    if (opts.interactive === true) attrs.push(`    :interactive="true"`)
+    if (opts.active === true) attrs.push(`    :active="true"`)
+    if (opts.loading === true) attrs.push(`    :loading="true"`)
 
-    const attrsStr = attrs.length > 0 ? '\n' + attrs.join('\n') + '\n' : ' '
-    const footerStr = opts.hasFooter ? `\n  <template #footer>\n    <AliceButton variant="primary" size="sm">Aceptar</AliceButton>\n  </template>\n` : ''
-    return `<AliceCard${attrsStr}>
-  Este es el cuerpo o contenido principal de la tarjeta.${footerStr}
-</AliceCard>`
+    const attrsStr = attrs.length > 0 ? '\n' + attrs.join('\n') + '\n  ' : ' '
+    const footerStr = opts.hasFooter ? `\n    <template #footer>\n      <AliceButton variant="primary" size="sm">Aceptar</AliceButton>\n    </template>\n` : ''
+    
+    const extraImports = opts.hasFooter ? ", AliceButton" : ""
+
+    return `<script setup lang="ts">
+import { AliceCard${extraImports} } from '@shared/alice-ui'
+</script>
+
+<template>
+  <AliceCard${attrsStr}>
+    Este es el cuerpo o contenido principal de la tarjeta.${footerStr}
+  </AliceCard>
+</template>`
   },
   showcaseSections: [
     {

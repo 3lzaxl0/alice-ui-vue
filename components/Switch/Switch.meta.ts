@@ -21,13 +21,22 @@ export const switchMeta: ComponentDoc = {
   ],
   codeTemplate: (opts) => {
     const attrs: string[] = []
-    attrs.push(`  :model-value="${opts.modelValue ?? false}"`)
-    if (opts.variant !== 'primary') attrs.push(`  variant="${opts.variant}"`)
-    if (opts.size !== 'md') attrs.push(`  size="${opts.size}"`)
-    if (opts.disabled === true) attrs.push('  :disabled="true"')
+    attrs.push('    v-model="isSwitched"')
+    if (opts.variant !== 'primary') attrs.push(`    variant="${opts.variant}"`)
+    if (opts.size !== 'md') attrs.push(`    size="${opts.size}"`)
+    if (opts.disabled === true) attrs.push('    :disabled="true"')
     
-    const attrsStr = attrs.length > 0 ? '\n' + attrs.join('\n') + '\n' : ' '
-    return `<AliceSwitch${attrsStr}label="Ajustes de Notificación" />`
+    const attrsStr = attrs.length > 0 ? '\n' + attrs.join('\n') + '\n  ' : ' '
+    return `<script setup lang="ts">
+import { ref } from 'vue'
+import { AliceSwitch } from '@shared/alice-ui'
+
+const isSwitched = ref(${opts.modelValue ?? false})
+</script>
+
+<template>
+  <AliceSwitch${attrsStr}label="Ajustes de Notificación" />
+</template>`
   },
   showcaseSections: [
     {

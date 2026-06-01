@@ -50,10 +50,10 @@ const displayValue = computed(() => {
 <template>
   <!-- Flat Layout inside AliceStatBar -->
   <div v-if="isFlat" class="p-5 flex-1 w-full flex flex-col justify-center min-w-0 transition-colors duration-200" :class="[interactive ? 'cursor-pointer hover:bg-gray-50/50 dark:hover:bg-white/5' : '']">
-    <div class="flex flex-col items-start sm:flex-row sm:items-center gap-2.5 sm:gap-3">
+    <div class="flex flex-col items-start md:flex-row md:items-center gap-2.5 md:gap-3">
       <AliceIcon v-if="icon" :icon="icon" :variant="variant" size="md" radius="xl" />
       
-      <div class="flex flex-col min-w-0 w-full sm:flex-1">
+      <div class="flex flex-col min-w-0 w-full md:flex-1">
         <AliceText variant="description" weight="medium" truncate class="leading-tight">
           {{ title }}
         </AliceText>
@@ -73,10 +73,10 @@ const displayValue = computed(() => {
 
   <!-- Standard Card Layout -->
   <AliceCard v-else :interactive="interactive" :class="computedContainerClass" radius="lg">
-    <div class="flex flex-col items-start sm:flex-row sm:items-center gap-2.5 sm:gap-3">
+    <div class="flex flex-col items-start md:flex-row md:items-center gap-2.5 md:gap-3">
       <AliceIcon v-if="icon" :icon="icon" :variant="variant" size="md" radius="xl" />
       
-      <div class="flex flex-col min-w-0 w-full sm:flex-1">
+      <div class="flex flex-col min-w-0 w-full md:flex-1">
         <AliceText variant="description" weight="medium" truncate class="leading-tight">
           {{ title }}
         </AliceText>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, onMounted, onUnmounted, watch } from 'vue'
 import { Eraser } from 'lucide-vue-next'
 import AliceLabel from '../Label/Label.vue'
 
@@ -205,6 +205,18 @@ function getSignatureImage(): string | null {
   if (isEmpty.value || !canvas.value) return null
   return canvas.value.toDataURL('image/png')
 }
+
+watch(() => props.penColor, (newColor) => {
+  if (ctx.value) {
+    ctx.value.strokeStyle = newColor
+  }
+})
+
+watch(() => props.guideLine, () => {
+  if (isEmpty.value) {
+    clear()
+  }
+})
 
 defineExpose({ clear, getSignatureImage, isEmpty })
 

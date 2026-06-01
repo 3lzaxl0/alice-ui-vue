@@ -32,21 +32,29 @@ export const buttonMeta: ComponentDoc = {
   ],
   codeTemplate: (opts) => {
     const attrs: string[] = []
-    if (opts.variant !== 'primary') attrs.push(`  variant="${opts.variant}"`)
-    if (opts.design !== 'solid') attrs.push(`  design="${opts.design}"`)
-    if (opts.size !== 'md') attrs.push(`  size="${opts.size}"`)
-    if (opts.radius !== 'md') attrs.push(`  radius="${opts.radius}"`)
-    if (opts.hasIcon === true) attrs.push('  :icon="CircleCheckBig"')
-    if (opts.iconSize && opts.iconSize !== '20') attrs.push(`  :icon-size="${opts.iconSize}"`)
-    if (opts.loadingAnimateIcon === true) attrs.push('  :loading-animate-icon="true"')
-    if (opts.loading === true) attrs.push('  :loading="true"')
-    if (opts.disabled === true) attrs.push('  :disabled="true"')
-    if (opts.expanded === true) attrs.push('  :expanded="true"')
+    if (opts.variant !== 'primary') attrs.push(`    variant="${opts.variant}"`)
+    if (opts.design !== 'solid') attrs.push(`    design="${opts.design}"`)
+    if (opts.size !== 'md') attrs.push(`    size="${opts.size}"`)
+    if (opts.radius !== 'md') attrs.push(`    radius="${opts.radius}"`)
+    if (opts.hasIcon === true) attrs.push('    :icon="CircleCheckBig"')
+    if (opts.iconSize && opts.iconSize !== '20') attrs.push(`    :icon-size="${opts.iconSize}"`)
+    if (opts.loadingAnimateIcon === true) attrs.push('    :loading-animate-icon="true"')
+    if (opts.loading === true) attrs.push('    :loading="true"')
+    if (opts.disabled === true) attrs.push('    :disabled="true"')
+    if (opts.expanded === true) attrs.push('    :expanded="true"')
 
-    const attrsStr = attrs.length > 0 ? '\n' + attrs.join('\n') + '\n' : ' '
-    return `<AliceButton${attrsStr}>
-  ${opts.slotContent ?? 'Confirmar Acción'}
-</AliceButton>`
+    const attrsStr = attrs.length > 0 ? '\n' + attrs.join('\n') + '\n  ' : ' '
+    const iconImport = opts.hasIcon ? "\nimport { CircleCheckBig } from 'lucide-vue-next'" : ""
+
+    return `<script setup lang="ts">
+import { AliceButton } from '@shared/alice-ui'${iconImport}
+</script>
+
+<template>
+  <AliceButton${attrsStr}>
+    ${opts.slotContent ?? 'Confirmar Acción'}
+  </AliceButton>
+</template>`
   },
   showcaseSections: [
     {

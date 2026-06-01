@@ -23,15 +23,25 @@ export const emptyMeta: ComponentDoc = {
   ],
   codeTemplate: (opts) => {
     const attrs: string[] = []
-    if (opts.hasIcon) attrs.push('  :icon="Inbox"')
-    if (opts.title) attrs.push(`  title="${opts.title}"`)
-    attrs.push(`  description="${opts.description || 'No hay datos disponibles.'}"`)
-    if (opts.showBorder === false) attrs.push('  :show-border="false"')
-    if (opts.compact === true) attrs.push('  :compact="true"')
-    if (opts.fullHeight === true) attrs.push('  :full-height="true"')
+    if (opts.hasIcon) attrs.push('    :icon="Inbox"')
+    if (opts.title) attrs.push(`    title="${opts.title}"`)
+    attrs.push(`    description="${opts.description || 'No hay datos disponibles.'}"`)
+    if (opts.showBorder === false) attrs.push('    :show-border="false"')
+    if (opts.compact === true) attrs.push('    :compact="true"')
+    if (opts.fullHeight === true) attrs.push('    :full-height="true"')
 
-    const attrsStr = attrs.length > 0 ? '\n' + attrs.join('\n') + '\n' : ' '
-    return `<AliceEmpty${attrsStr}>\n  <AliceButton variant="primary" size="sm">Crear Registro</AliceButton>\n</AliceEmpty>`
+    const attrsStr = attrs.length > 0 ? '\n' + attrs.join('\n') + '\n  ' : ' '
+    const iconImport = opts.hasIcon ? "\nimport { Inbox } from 'lucide-vue-next'" : ""
+
+    return `<script setup lang="ts">
+import { AliceEmpty, AliceButton } from '@shared/alice-ui'${iconImport}
+</script>
+
+<template>
+  <AliceEmpty${attrsStr}>
+    <AliceButton variant="primary" size="sm">Crear Registro</AliceButton>
+  </AliceEmpty>
+</template>`
   },
   showcaseSections: [
     {

@@ -33,35 +33,130 @@ async function handleCopy() {
 }
 
 // Light & robust Regex-based HTML/Vue/JS syntax highlighter
+function indexToLetters(num: number): string {
+  let res = ''
+  let temp = num
+  while (temp >= 0) {
+    res = String.fromCharCode((temp % 26) + 65) + res
+    temp = Math.floor(temp / 26) - 1
+  }
+  return res
+}
+
+function highlightScript(scriptContent: string): string {
+  let res = scriptContent
+  const tokens: string[] = []
+
+  // Extract double/single quoted strings using pure alphabetical tokens
+  res = res.replace(/(['"])(.*?)\1/g, (match: string) => {
+    const token = `___STR_TOKEN_${indexToLetters(tokens.length)}___`
+    tokens.push(`<span class="text-amber-300">${match}</span>`)
+    return token
+  })
+
+  // Extract comments using pure alphabetical tokens
+  res = res.replace(/(\/\/.*)/g, (match: string) => {
+    const token = `___STR_TOKEN_${indexToLetters(tokens.length)}___`
+    tokens.push(`<span class="text-slate-500 italic">${match}</span>`)
+    return token
+  })
+
+  // Highlight numbers (decimals, digits) - DO THIS FIRST before any HTML tags are inserted
+  res = res.replace(/\b(\d+)\b/g, '<span class="text-orange-400">$1</span>')
+
+  // Highlight variable declarations (const x, let y, var z)
+  res = res.replace(/\b(const|let|var)\s+([a-zA-Z_$][\w_$]*)\b/g, '$1 <span class="text-sky-300 font-semibold">$2</span>')
+
+  // Highlight keywords
+  const keywords = ['const', 'let', 'var', 'import', 'from', 'return', 'default', 'export', 'type', 'interface', 'as', 'setup', 'lang']
+  keywords.forEach(kw => {
+    const reg = new RegExp(`\\b(${kw})\\b`, 'g')
+    res = res.replace(reg, '<span class="text-pink-400 font-medium">$1</span>')
+  })
+
+  // Highlight types / builtins
+  const values = ['true', 'false', 'null', 'undefined', 'string', 'number', 'boolean', 'any']
+  values.forEach(val => {
+    const reg = new RegExp(`\\b(${val})\\b`, 'g')
+    res = res.replace(reg, '<span class="text-violet-400">$1</span>')
+  })
+
+  // Highlight object keys (e.g. id: 1, title: '...')
+  res = res.replace(/\b(\w+)(?=\s*:)/g, '<span class="text-teal-400">$1</span>')
+
+  // Highlight function calls
+  res = res.replace(/\b(\w+)(?=\s*\()/g, '<span class="text-sky-400">$1</span>')
+
+  // Highlight Capitalized names (Classes/Components)
+  res = res.replace(/\b([A-Z]\w*)\b/g, '<span class="text-indigo-300 font-semibold">$1</span>')
+
+  // Restore tokens
+  for (let i = 0; i < tokens.length; i++) {
+    res = res.replace(`___STR_TOKEN_${indexToLetters(i)}___`, tokens[i])
+  }
+
+  return res
+}
+
 function highlightCode(rawCode: string): string {
   let escaped = rawCode
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
 
-  // 1. Comments
-  escaped = escaped.replace(/(&lt;!--[\s\S]*?--&gt;)/g, '<span class="text-slate-500 italic">$1</span>')
-  escaped = escaped.replace(/(\/\/.*)/g, '<span class="text-slate-500 italic">$1</span>')
+  // Locate the script block
+  const scriptRegex = /(&lt;script[\s\S]*?&gt;)([\s\S]*?)(&lt;\/script&gt;)/gi
 
-  // 2. Process complete tags to isolate tag names, attributes and values cleanly
-  escaped = escaped.replace(/(&lt;\/?[a-zA-Z0-9_-]*)([\s\S]*?)(&gt;)/g, (match, tagHead, tagBody, tagTail) => {
-    // Determine tag head class (indigo for AliceComponents, sky for standard HTML)
+  let scriptBlock = ''
+  let hasScript = false
+
+  if (scriptRegex.test(escaped)) {
+    hasScript = true
+    escaped = escaped.replace(scriptRegex, (match: string, tagHead: string, scriptBody: string, tagTail: string) => {
+      // Highlight the script block body
+      const highlightedBody = highlightScript(scriptBody)
+
+      // Highlight the script tag itself as HTML
+      const highlightedHead = tagHead.replace(/(&lt;script)([\s\S]*?)(&gt;)/gi, (m: string, h: string, b: string, t: string) => {
+        const processedBody = b
+          .replace(/(['"])(.*?)\1/g, '___VAL_START___$2___VAL_END___')
+          .replace(/([\w:-]+)(?=\s*=\s*___VAL_START___)/g, '<span class="text-emerald-400">$1</span>')
+          .replace(/___VAL_START___(.*?)___VAL_END___/g, '<span class="text-amber-300">"$1"</span>')
+        return `<span class="text-sky-400">${h}</span>${processedBody}<span class="text-sky-400">${t}</span>`
+      })
+
+      const highlightedTail = `<span class="text-sky-400">${tagTail}</span>`
+
+      scriptBlock = highlightedHead + highlightedBody + highlightedTail
+      return '___ALICE_SCRIPT_BLOCK_PLACEHOLDER___'
+    })
+  }
+
+  // Also process the rest of the template code (anything outside script)
+  escaped = escaped.replace(/(&lt;\/?[a-zA-Z0-9_-]*)([\s\S]*?)(&gt;)/g, (match: string, tagHead: string, tagBody: string, tagTail: string) => {
+    // If the match is a script tag, skip it since we already highlighted it!
+    if (/script/gi.test(tagHead)) return match
+
     const isAliceComponent = /&lt;\/?[A-Z]/.test(tagHead)
     const tagClass = isAliceComponent ? 'text-indigo-400 font-semibold' : 'text-sky-400'
     const highlightedHead = `<span class="${tagClass}">${tagHead}</span>`
-    const highlightedTail = `<span class="text-indigo-400 font-semibold">${tagTail}</span>`
+    const highlightedTail = `<span class="${tagClass}">${tagTail}</span>`
 
-    // Process body: isolate values first to avoid inner quote conflict, then attribute names
     const highlightedBody = tagBody
-      // First, replace attribute values with temporary tokens
       .replace(/(['"])(.*?)\1/g, '___VAL_START___$2___VAL_END___')
-      // Second, highlight attribute names
       .replace(/([\w:-]+)(?=\s*=\s*___VAL_START___)/g, '<span class="text-emerald-400">$1</span>')
-      // Finally, expand tokens to actual colored span tags
       .replace(/___VAL_START___(.*?)___VAL_END___/g, '<span class="text-amber-300">"$1"</span>')
 
     return highlightedHead + highlightedBody + highlightedTail
   })
+
+  // Comments outside script (e.g. HTML comments)
+  escaped = escaped.replace(/(&lt;!--[\s\S]*?--&gt;)/g, '<span class="text-slate-500 italic">$1</span>')
+
+  // Restore script block if present
+  if (hasScript) {
+    escaped = escaped.replace('___ALICE_SCRIPT_BLOCK_PLACEHOLDER___', scriptBlock)
+  }
 
   return escaped
 }

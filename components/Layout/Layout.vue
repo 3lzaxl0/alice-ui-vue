@@ -132,7 +132,7 @@ const centerStyle = computed(() => ({
     </div>
 
     <!-- LEFT ZONE -->
-    <div v-if="hasLeft" style="grid-area: left; min-width: 0; overflow: auto;">
+    <div v-if="hasLeft" style="grid-area: left; min-width: 0; min-height: 0; height: 100%; overflow: hidden;">
       <slot name="left" />
     </div>
 
@@ -142,7 +142,7 @@ const centerStyle = computed(() => ({
     </div>
 
     <!-- RIGHT ZONE -->
-    <div v-if="hasRight" style="grid-area: right; min-width: 0; overflow: auto;">
+    <div v-if="hasRight" style="grid-area: right; min-width: 0; min-height: 0; height: 100%; overflow: hidden;">
       <slot name="right" />
     </div>
 
@@ -170,6 +170,7 @@ const centerStyle = computed(() => ({
     grid-template-columns: var(--grid-cols);
     grid-template-rows: var(--grid-rows);
     grid-template-areas: var(--grid-areas);
+    height: 100%;
   }
 }
 </style>

@@ -29,7 +29,7 @@ const containerClasses = computed(() => {
   // Direction handling
   if (props.direction === 'row') classes.push('flex-row')
   else if (props.direction === 'col') classes.push('flex-col')
-  else classes.push('flex-col sm:flex-row')
+  else classes.push('flex-col md:flex-row')
 
   // Alignment
   if (props.align === 'start') classes.push('items-start')
@@ -44,8 +44,8 @@ const containerClasses = computed(() => {
     } else if (props.direction === 'col') {
       classes.push('divide-y divide-gray-100 dark:divide-white/5')
     } else {
-      // Auto: col on mobile (divide-y), row on sm+ (divide-x)
-      classes.push('divide-y sm:divide-y-0 sm:divide-x divide-gray-100 dark:divide-white/5')
+      // Auto: col on mobile (divide-y), row on md+ (divide-x)
+      classes.push('divide-y md:divide-y-0 md:divide-x divide-gray-100 dark:divide-white/5')
     }
   }
 

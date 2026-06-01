@@ -33,7 +33,7 @@ const {
 </script>
 
 <template>
-  <div class="calendar-range-container flex flex-col md:flex-row gap-6 w-full md:w-[560px]">
+  <div class="calendar-range-container p-2 flex flex-col md:flex-row gap-6 w-full md:w-[560px]">
     <!-- Left Calendar -->
     <div class="flex-1 w-[280px]">
       <div class="flex items-center justify-between mb-4">

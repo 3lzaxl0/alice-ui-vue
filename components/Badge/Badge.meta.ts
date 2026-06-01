@@ -22,16 +22,23 @@ export const badgeMeta: ComponentDoc = {
   codeTemplate: (opts) => {
     const attrs: string[] = []
 
-    // Label is required, output first
-    attrs.push(`  label="${opts.slotContent ?? 'En Proceso'}"`)
+    attrs.push(`    label="${opts.slotContent ?? 'En Proceso'}"`)
 
-    if (opts.variant !== 'default') attrs.push(`  variant="${opts.variant}"`)
-    if (opts.type !== 'soft') attrs.push(`  type="${opts.type}"`)
-    if (opts.hasIcon === true) attrs.push('  :icon="Sparkles"')
-    if (opts.color) attrs.push(`  color="${opts.color}"`)
+    if (opts.variant !== 'default') attrs.push(`    variant="${opts.variant}"`)
+    if (opts.type !== 'soft') attrs.push(`    type="${opts.type}"`)
+    if (opts.hasIcon === true) attrs.push('    :icon="Sparkles"')
+    if (opts.color) attrs.push(`    color="${opts.color}"`)
 
-    const attrsStr = attrs.length > 0 ? '\n' + attrs.join('\n') + '\n' : ' '
-    return `<AliceBadge${attrsStr}/>`
+    const attrsStr = attrs.length > 0 ? '\n' + attrs.join('\n') + '\n  ' : ' '
+    const iconImport = opts.hasIcon ? "\nimport { Sparkles } from 'lucide-vue-next'" : ""
+
+    return `<script setup lang="ts">
+import { AliceBadge } from '@shared/alice-ui'${iconImport}
+</script>
+
+<template>
+  <AliceBadge${attrsStr}/>
+</template>`
   },
   showcaseSections: [
     {

@@ -20,13 +20,22 @@ export const checkboxMeta: ComponentDoc = {
   ],
   codeTemplate: (opts) => {
     const attrs: string[] = []
-    attrs.push(`  :model-value="${opts.modelValue ?? false}"`)
-    if (opts.indeterminate) attrs.push('  :indeterminate="true"')
-    if (opts.disabled) attrs.push('  :disabled="true"')
-    if (opts.label) attrs.push(`  label="${opts.label}"`)
+    attrs.push('    v-model="isChecked"')
+    if (opts.indeterminate) attrs.push('    :indeterminate="true"')
+    if (opts.disabled) attrs.push('    :disabled="true"')
+    if (opts.label) attrs.push(`    label="${opts.label}"`)
 
-    const attrsStr = attrs.length > 0 ? '\n' + attrs.join('\n') + '\n' : ' '
-    return `<AliceCheckbox${attrsStr}/>`
+    const attrsStr = attrs.length > 0 ? '\n' + attrs.join('\n') + '\n  ' : ' '
+    return `<script setup lang="ts">
+import { ref } from 'vue'
+import { AliceCheckbox } from '@shared/alice-ui'
+
+const isChecked = ref(${opts.modelValue ?? false})
+</script>
+
+<template>
+  <AliceCheckbox${attrsStr}/>
+</template>`
   },
   showcaseSections: [
     {

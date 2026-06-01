@@ -1,5 +1,8 @@
 import { ref, onMounted, onUnmounted, nextTick } from 'vue'
 
+// Guardar globalmente la función de cierre del menú activo
+const activeCloseFn = ref<(() => void) | null>(null)
+
 export function useContextMenu() {
   const isOpen = ref(false)
   const x = ref(0)
@@ -8,10 +11,19 @@ export function useContextMenu() {
 
   const closeMenu = () => {
     isOpen.value = false
+    if (activeCloseFn.value === closeMenu) {
+      activeCloseFn.value = null
+    }
   }
 
   const handleContextMenu = async (event: MouseEvent) => {
+    // Cerrar cualquier otro menú que esté abierto antes de abrir el nuevo
+    if (activeCloseFn.value && activeCloseFn.value !== closeMenu) {
+      activeCloseFn.value()
+    }
+
     isOpen.value = true
+    activeCloseFn.value = closeMenu
     
     // Set coordinates immediately, wait for nextTick to adjust based on menu size
     x.value = event.clientX
@@ -60,6 +72,9 @@ export function useContextMenu() {
   onUnmounted(() => {
     document.removeEventListener('click', handleClickOutside)
     document.removeEventListener('keydown', handleKeydown)
+    if (activeCloseFn.value === closeMenu) {
+      activeCloseFn.value = null
+    }
   })
 
   return {

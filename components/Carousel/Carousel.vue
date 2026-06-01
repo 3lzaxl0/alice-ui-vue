@@ -165,7 +165,7 @@ defineExpose({ hasDragged })
 
     <div
       ref="trackRef"
-      class="flex overflow-x-auto scrollbar-hide"
+      class="flex overflow-x-auto scrollbar-hide py-3 -my-3"
       :class="gapClass"
       :style="{
         scrollSnapType: isDragging ? 'none' : 'x mandatory',

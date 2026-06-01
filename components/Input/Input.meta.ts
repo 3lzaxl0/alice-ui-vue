@@ -39,24 +39,35 @@ export const inputMeta: ComponentDoc = {
   ],
   codeTemplate: (opts) => {
     const attrs: string[] = []
-    attrs.push(`  id="input-demo"`)
-    attrs.push(`  v-model="email"`)
-    if (opts.label) attrs.push(`  label="${opts.label}"`)
-    if (opts.type !== 'text') attrs.push(`  type="${opts.type}"`)
-    if (opts.placeholder) attrs.push(`  placeholder="${opts.placeholder}"`)
-    if (opts.variant !== 'default') attrs.push(`  variant="${opts.variant}"`)
-    if (opts.hasIcon) attrs.push('  :icon="Mail"')
-    if (opts.clearable) attrs.push('  :clearable="true"')
-    if (opts.disabled) attrs.push('  :disabled="true"')
-    if (opts.required) attrs.push('  :required="true"')
-    if (opts.error) attrs.push('  :error="true"')
-    if (opts.errorMessage) attrs.push(`  error-message="${opts.errorMessage}"`)
-    if (opts.helperText) attrs.push(`  helper-text="${opts.helperText}"`)
-    if (opts.maxlength) attrs.push(`  :maxlength="${opts.maxlength}"`)
-    if (opts.showCounter) attrs.push('  :show-counter="true"')
+    attrs.push(`    id="input-demo"`)
+    attrs.push(`    v-model="email"`)
+    if (opts.label) attrs.push(`    label="${opts.label}"`)
+    if (opts.type !== 'text') attrs.push(`    type="${opts.type}"`)
+    if (opts.placeholder) attrs.push(`    placeholder="${opts.placeholder}"`)
+    if (opts.variant !== 'default') attrs.push(`    variant="${opts.variant}"`)
+    if (opts.hasIcon) attrs.push('    :icon="Mail"')
+    if (opts.clearable) attrs.push('    :clearable="true"')
+    if (opts.disabled) attrs.push('    :disabled="true"')
+    if (opts.required) attrs.push('    :required="true"')
+    if (opts.error) attrs.push('    :error="true"')
+    if (opts.errorMessage) attrs.push(`    error-message="${opts.errorMessage}"`)
+    if (opts.helperText) attrs.push(`    helper-text="${opts.helperText}"`)
+    if (opts.maxlength) attrs.push(`    :maxlength="${opts.maxlength}"`)
+    if (opts.showCounter) attrs.push('    :show-counter="true"')
 
-    const attrsStr = attrs.length > 0 ? '\n' + attrs.join('\n') + '\n' : ' '
-    return `<AliceInput${attrsStr}/>`
+    const attrsStr = attrs.length > 0 ? '\n' + attrs.join('\n') + '\n  ' : ' '
+    const iconImport = opts.hasIcon ? "\nimport { Mail } from 'lucide-vue-next'" : ""
+
+    return `<script setup lang="ts">
+import { ref } from 'vue'
+import { AliceInput } from '@shared/alice-ui'${iconImport}
+
+const email = ref('${opts.modelValue || ''}')
+</script>
+
+<template>
+  <AliceInput${attrsStr}/>
+</template>`
   },
   showcaseSections: [
     {

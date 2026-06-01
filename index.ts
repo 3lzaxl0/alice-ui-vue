@@ -87,6 +87,8 @@ export { default as AliceDropdownMenu } from "./components/DropdownMenu/Dropdown
 export { default as AliceContextMenu, type ContextMenuOption } from "./components/ContextMenu/ContextMenu.vue";
 export { default as AliceDatePicker } from "./components/DatePicker/DatePicker.vue";
 export { default as AliceDateRangePicker } from "./components/DatePicker/DateRangePicker.vue";
+export { default as AliceCalendar } from "./components/Calendar/Calendar.vue";
+export { default as AliceCalendarRange } from "./components/Calendar/CalendarRange.vue";
 export { default as AliceSignature } from "./components/Signature/Signature.vue";
 
 // Utils
@@ -124,6 +126,20 @@ import { statBarMeta } from "./components/StatBar/StatBar.meta";
 import { carouselMeta } from "./components/Carousel/Carousel.meta";
 import { checkboxMeta } from "./components/Checkbox/Checkbox.meta";
 import { inputMeta } from "./components/Input/Input.meta";
+import { radioMeta } from "./components/Radio/Radio.meta";
+import { selectMeta } from "./components/Select/Select.meta";
+import { multiSelectMeta } from "./components/MultiSelect/MultiSelect.meta";
+import { searchInputMeta } from "./components/SearchInput/SearchInput.meta";
+import { datePickerMeta } from "./components/DatePicker/DatePicker.meta";
+import { dateRangePickerMeta } from "./components/DatePicker/DateRangePicker.meta";
+import { dropdownMenuMeta } from "./components/DropdownMenu/DropdownMenu.meta";
+import { calendarMeta } from "./components/Calendar/Calendar.meta";
+import { segmentedControlMeta } from "./components/SegmentedControl/SegmentedControl.meta";
+import { contextMenuMeta } from "./components/ContextMenu/ContextMenu.meta";
+import { imageUploadMeta } from "./components/ImageUpload/ImageUpload.meta";
+import { signatureMeta } from "./components/Signature/Signature.meta";
+import { noteMeta } from "./components/Note/Note.meta";
+import { stepsMeta } from "./components/Steps/Steps.meta";
 
 export { default as AliceCodeBlock } from "./components/CodeBlock/CodeBlock.vue";
 
@@ -141,4 +157,18 @@ export const ALICE_COMPONENT_METAS = [
   carouselMeta,
   checkboxMeta,
   inputMeta,
+  radioMeta,
+  selectMeta,
+  multiSelectMeta,
+  searchInputMeta,
+  datePickerMeta,
+  dateRangePickerMeta,
+  dropdownMenuMeta,
+  calendarMeta,
+  segmentedControlMeta,
+  contextMenuMeta,
+  imageUploadMeta,
+  signatureMeta,
+  noteMeta,
+  stepsMeta,
 ];

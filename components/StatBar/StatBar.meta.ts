@@ -16,12 +16,22 @@ export const statBarMeta: ComponentDoc = {
   ],
   codeTemplate: (opts) => {
     const attrs: string[] = []
-    if (opts.direction !== 'auto') attrs.push(`  direction="${opts.direction}"`)
-    if (opts.divided === false) attrs.push('  :divided="false"')
-    if (opts.align !== 'stretch') attrs.push(`  align="${opts.align}"`)
+    if (opts.direction !== 'auto') attrs.push(`    direction="${opts.direction}"`)
+    if (opts.divided === false) attrs.push('    :divided="false"')
+    if (opts.align !== 'stretch') attrs.push(`    align="${opts.align}"`)
 
-    const attrsStr = attrs.length > 0 ? '\n' + attrs.join('\n') + '\n' : ' '
-    return `<AliceStatBar${attrsStr}>\n  <AliceStat title="Ingresos" value="$12,400" />\n  <AliceStat title="Usuarios" value="1,205" />\n  <AliceStat title="Conversión" value="2.4%" />\n</AliceStatBar>`
+    const attrsStr = attrs.length > 0 ? '\n' + attrs.join('\n') + '\n  ' : ' '
+    return `<script setup lang="ts">
+import { AliceStatBar, AliceStat } from '@shared/alice-ui'
+</script>
+
+<template>
+  <AliceStatBar${attrsStr}>
+    <AliceStat title="Ingresos" value="$12,400" />
+    <AliceStat title="Usuarios" value="1,205" />
+    <AliceStat title="Conversión" value="2.4%" />
+  </AliceStatBar>
+</template>`
   },
   showcaseSections: [
     {

@@ -22,14 +22,44 @@ export const carouselMeta: ComponentDoc = {
   ],
   codeTemplate: (opts) => {
     const attrs: string[] = []
-    if (opts.gap !== 'md') attrs.push(`  gap="${opts.gap}"`)
-    if (opts.showArrows === false) attrs.push('  :show-arrows="false"')
-    if (opts.pattern !== 'none') attrs.push(`  pattern="${opts.pattern}"`)
-    if (opts.borderStyle !== 'none') attrs.push(`  border-style="${opts.borderStyle}"`)
-    if (opts.padding !== 'md') attrs.push(`  padding="${opts.padding}"`)
+    attrs.push('    v-model="selectedIndex"')
+    if (opts.gap !== 'md') attrs.push(`    gap="${opts.gap}"`)
+    if (opts.showArrows === false) attrs.push('    :show-arrows="false"')
+    if (opts.pattern !== 'none') attrs.push(`    pattern="${opts.pattern}"`)
+    if (opts.borderStyle !== 'none') attrs.push(`    border-style="${opts.borderStyle}"`)
+    if (opts.padding !== 'md') attrs.push(`    padding="${opts.padding}"`)
 
-    const attrsStr = attrs.length > 0 ? '\n' + attrs.join('\n') + '\n' : ' '
-    return `<AliceCarousel${attrsStr}>\n  <template #default="{ selected, selectItem }">\n    <AliceCarouselItem\n      v-for="(item, index) in items"\n      :key="index"\n    >\n      <!-- Contenido de tu tarjeta o tarjeta interactiva -->\n    </AliceCarouselItem>\n  </template>\n</AliceCarousel>`
+    const attrsStr = attrs.length > 0 ? '\n' + attrs.join('\n') + '\n  ' : ' '
+    return `<script setup lang="ts">
+import { ref } from 'vue'
+import { AliceCarousel, AliceCarouselItem, AliceCard } from '@shared/alice-ui'
+
+const selectedIndex = ref(0)
+const items = ref([
+  { id: 1, title: 'Tarjeta 1', desc: 'Descripción del primer elemento' },
+  { id: 2, title: 'Tarjeta 2', desc: 'Descripción del segundo elemento' },
+  { id: 3, title: 'Tarjeta 3', desc: 'Descripción del tercer elemento' }
+])
+</script>
+
+<template>
+  <AliceCarousel${attrsStr}>
+    <template #default="{ selected }">
+      <AliceCarouselItem
+        v-for="(item, index) in items"
+        :key="item.id"
+      >
+        <AliceCard
+          :title="item.title"
+          :subtitle="item.desc"
+          :active="selected === index"
+          :interactive="true"
+          @click="selectedIndex = index"
+        />
+      </AliceCarouselItem>
+    </template>
+  </AliceCarousel>
+</template>`
   },
   showcaseSections: [
     {

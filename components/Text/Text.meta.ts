@@ -23,17 +23,23 @@ export const textMeta: ComponentDoc = {
   ],
   codeTemplate: (opts) => {
     const attrs: string[] = []
-    if (opts.variant !== 'body') attrs.push(`  variant="${opts.variant}"`)
-    if (opts.color && opts.color !== 'inherit') attrs.push(`  color="${opts.color}"`)
-    if (opts.weight && opts.weight !== 'inherit') attrs.push(`  weight="${opts.weight}"`)
-    if (opts.align && opts.align !== 'inherit') attrs.push(`  align="${opts.align}"`)
-    if (opts.truncate === true) attrs.push(`  :truncate="true"`)
-    if (opts.tag && opts.tag !== 'inherit') attrs.push(`  tag="${opts.tag}"`)
+    if (opts.variant !== 'body') attrs.push(`    variant="${opts.variant}"`)
+    if (opts.color && opts.color !== 'inherit') attrs.push(`    color="${opts.color}"`)
+    if (opts.weight && opts.weight !== 'inherit') attrs.push(`    weight="${opts.weight}"`)
+    if (opts.align && opts.align !== 'inherit') attrs.push(`    align="${opts.align}"`)
+    if (opts.truncate === true) attrs.push(`    :truncate="true"`)
+    if (opts.tag && opts.tag !== 'inherit') attrs.push(`    tag="${opts.tag}"`)
 
-    const attrsStr = attrs.length > 0 ? '\n' + attrs.join('\n') + '\n' : ' '
-    return `<AliceText${attrsStr}>
-  ${opts.slotContent || 'Texto Tipográfico Estructurado'}
-</AliceText>`
+    const attrsStr = attrs.length > 0 ? '\n' + attrs.join('\n') + '\n  ' : ' '
+    return `<script setup lang="ts">
+import { AliceText } from '@shared/alice-ui'
+</script>
+
+<template>
+  <AliceText${attrsStr}>
+    ${opts.slotContent || 'Texto Tipográfico Estructurado'}
+  </AliceText>
+</template>`
   },
   showcaseSections: [
     {

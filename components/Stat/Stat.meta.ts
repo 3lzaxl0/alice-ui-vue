@@ -24,15 +24,25 @@ export const statMeta: ComponentDoc = {
   ],
   codeTemplate: (opts) => {
     const attrs: string[] = []
-    if (opts.variant !== 'neutral') attrs.push(`  variant="${opts.variant}"`)
-    attrs.push(`  title="${opts.title || 'Métrica'}"`)
-    attrs.push(`  value="${opts.value || '0'}"`)
-    if (opts.hasIcon) attrs.push('  :icon="TrendingUp"')
-    if (opts.interactive === true) attrs.push('  :interactive="true"')
+    if (opts.variant !== 'neutral') attrs.push(`    variant="${opts.variant}"`)
+    attrs.push(`    title="${opts.title || 'Métrica'}"`)
+    attrs.push(`    value="${opts.value || '0'}"`)
+    if (opts.hasIcon) attrs.push('    :icon="TrendingUp"')
+    if (opts.interactive === true) attrs.push('    :interactive="true"')
 
-    const attrsStr = attrs.length > 0 ? '\n' + attrs.join('\n') + '\n' : ' '
-    const footerStr = opts.hasFooter ? `\n  <template #footer>${opts.footerText || ''}</template>` : ''
-    return `<AliceStat${attrsStr}>\n  <template #suffix>USD</template>${footerStr}\n</AliceStat>`
+    const attrsStr = attrs.length > 0 ? '\n' + attrs.join('\n') + '\n  ' : ' '
+    const footerStr = opts.hasFooter ? `\n    <template #footer>${opts.footerText || ''}</template>` : ''
+    const iconImport = opts.hasIcon ? "\nimport { TrendingUp } from 'lucide-vue-next'" : ""
+
+    return `<script setup lang="ts">
+import { AliceStat } from '@shared/alice-ui'${iconImport}
+</script>
+
+<template>
+  <AliceStat${attrsStr}>
+    <template #suffix>USD</template>${footerStr}
+  </AliceStat>
+</template>`
   },
   showcaseSections: [
     {

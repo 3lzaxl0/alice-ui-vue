@@ -21,14 +21,20 @@ export const dividerMeta: ComponentDoc = {
   ],
   codeTemplate: (opts) => {
     const attrs: string[] = []
-    if (opts.vertical === true) attrs.push('  :vertical="true"')
-    if (opts.variant && opts.variant !== 'normal') attrs.push(`  variant="${opts.variant}"`)
-    if (opts.thickness && opts.thickness !== 'thin') attrs.push(`  thickness="${opts.thickness}"`)
-    if (opts.label) attrs.push(`  label="${opts.label}"`)
-    if (opts.label && opts.labelAlign !== 'center') attrs.push(`  label-align="${opts.labelAlign}"`)
+    if (opts.vertical === true) attrs.push('    :vertical="true"')
+    if (opts.variant && opts.variant !== 'normal') attrs.push(`    variant="${opts.variant}"`)
+    if (opts.thickness && opts.thickness !== 'thin') attrs.push(`    thickness="${opts.thickness}"`)
+    if (opts.label) attrs.push(`    label="${opts.label}"`)
+    if (opts.label && opts.labelAlign !== 'center') attrs.push(`    label-align="${opts.labelAlign}"`)
 
-    const attrsStr = attrs.length > 0 ? '\n' + attrs.join('\n') + '\n' : ' '
-    return `<AliceDivider${attrsStr}/>`
+    const attrsStr = attrs.length > 0 ? '\n' + attrs.join('\n') + '\n  ' : ' '
+    return `<script setup lang="ts">
+import { AliceDivider } from '@shared/alice-ui'
+</script>
+
+<template>
+  <AliceDivider${attrsStr}/>
+</template>`
   },
   showcaseSections: [
     {

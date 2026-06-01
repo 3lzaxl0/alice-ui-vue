@@ -1,7 +1,7 @@
 import { cva } from "class-variance-authority";
 
 export const buttonVariants = cva(
-  "group relative flex items-center justify-center gap-2 font-semibold transition-all duration-300 outline-none select-none disabled:cursor-not-allowed disabled:opacity-70 cursor-pointer focus:ring-2 focus:ring-offset-2",
+  "group relative flex items-center justify-center gap-2 font-semibold transition-all duration-300 outline-none select-none disabled:cursor-not-allowed disabled:opacity-70 cursor-pointer focus-visible:ring-2 focus-visible:ring-offset-2",
   {
     variants: {
       variant: {
@@ -43,31 +43,31 @@ export const buttonVariants = cva(
         variant: "primary",
         design: "solid",
         class:
-          "bg-primary-600 text-white shadow-sm hover:shadow-md hover:bg-primary-500 active:bg-primary-800 focus:ring-primary-500/50",
+          "bg-primary-600 text-white shadow-sm hover:shadow-md hover:bg-primary-500 active:bg-primary-800 focus-visible:ring-primary-500/50",
       },
       {
         variant: "success",
         design: "solid",
         class:
-          "bg-success-600 text-white shadow-sm hover:shadow-md hover:bg-success-500 active:bg-success-800 focus:ring-success-500/50",
+          "bg-success-600 text-white shadow-sm hover:shadow-md hover:bg-success-500 active:bg-success-800 focus-visible:ring-success-500/50",
       },
       {
         variant: "warning",
         design: "solid",
         class:
-          "bg-warning-600 text-white shadow-sm hover:shadow-md hover:bg-warning-500 active:bg-warning-800 focus:ring-warning-500/50",
+          "bg-warning-600 text-white shadow-sm hover:shadow-md hover:bg-warning-500 active:bg-warning-800 focus-visible:ring-warning-500/50",
       },
       {
         variant: "error",
         design: "solid",
         class:
-          "bg-error-600 text-white shadow-sm hover:shadow-md hover:bg-error-500 active:bg-error-800 focus:ring-error-500/50",
+          "bg-error-600 text-white shadow-sm hover:shadow-md hover:bg-error-500 active:bg-error-800 focus-visible:ring-error-500/50",
       },
       {
         variant: "info",
         design: "solid",
         class:
-          "bg-info-600 text-white shadow-sm hover:shadow-md hover:bg-info-500 active:bg-info-800 focus:ring-info-500/50",
+          "bg-info-600 text-white shadow-sm hover:shadow-md hover:bg-info-500 active:bg-info-800 focus-visible:ring-info-500/50",
       },
 
       // --- GHOST DESIGNS ---
@@ -107,31 +107,31 @@ export const buttonVariants = cva(
         variant: "primary",
         design: "outline",
         class:
-          "border-2 border-primary-600 text-primary-600 hover:bg-primary-600 hover:text-white active:bg-primary-700 dark:border-primary-500 dark:text-primary-400 dark:hover:bg-primary-500 dark:hover:text-white",
+          "ring-1 ring-inset ring-primary-600 text-primary-600 hover:bg-primary-600 hover:text-white active:bg-primary-700 dark:ring-primary-500 dark:text-primary-400 dark:hover:bg-primary-500 dark:hover:text-white focus-visible:ring-primary-500/50",
       },
       {
         variant: "success",
         design: "outline",
         class:
-          "border-2 border-success-600 text-success-600 hover:bg-success-600 hover:text-white active:bg-success-700 dark:border-success-500 dark:text-success-400 dark:hover:bg-success-500 dark:hover:text-white",
+          "ring-1 ring-inset ring-success-600 text-success-600 hover:bg-success-600 hover:text-white active:bg-success-700 dark:ring-success-500 dark:text-success-400 dark:hover:bg-success-500 dark:hover:text-white focus-visible:ring-success-500/50",
       },
       {
         variant: "warning",
         design: "outline",
         class:
-          "border-2 border-warning-500 text-warning-600 hover:bg-warning-500 hover:text-white active:bg-warning-600 dark:border-warning-400 dark:text-warning-400 dark:hover:bg-warning-400 dark:hover:text-white",
+          "ring-1 ring-inset ring-warning-500 text-warning-600 hover:bg-warning-500 hover:text-white active:bg-warning-600 dark:ring-warning-400 dark:text-warning-400 dark:hover:bg-warning-400 dark:hover:text-white focus-visible:ring-warning-500/50",
       },
       {
         variant: "error",
         design: "outline",
         class:
-          "border-2 border-error-600 text-error-600 hover:bg-error-600 hover:text-white active:bg-error-700 dark:border-error-500 dark:text-error-400 dark:hover:bg-error-500 dark:hover:text-white",
+          "ring-1 ring-inset ring-error-600 text-error-600 hover:bg-error-600 hover:text-white active:bg-error-700 dark:ring-error-500 dark:text-error-400 dark:hover:bg-error-500 dark:hover:text-white focus-visible:ring-error-500/50",
       },
       {
         variant: "info",
         design: "outline",
         class:
-          "border-2 border-info-600 text-info-600 hover:bg-info-600 hover:text-white active:bg-info-700 dark:border-info-500 dark:text-info-400 dark:hover:bg-info-500 dark:hover:text-white",
+          "ring-1 ring-inset ring-info-600 text-info-600 hover:bg-info-600 hover:text-white active:bg-info-700 dark:ring-info-500 dark:text-info-400 dark:hover:bg-info-500 dark:hover:text-white focus-visible:ring-info-500/50",
       },
 
       // --- GHOST VARIANT (Neutral/Gray) ---

@@ -133,10 +133,10 @@ const removeImage = (url: string) => {
         <div
           class="relative rounded-xl overflow-hidden border-2 border-slate-100 group shadow-alice-sm transition-all hover:shadow-alice-md"
           :class="[
-            fullWidth ? 'w-full' : 'w-32 h-32',
-            aspectRatio === 'square' ? 'aspect-square' : '',
-            aspectRatio === 'video' ? 'aspect-video' : '',
-            aspectRatio === 'portrait' ? 'aspect-3/4' : '',
+            fullWidth ? 'w-full' : '',
+            !fullWidth && aspectRatio === 'square' ? 'w-32 h-32 aspect-square' : '',
+            !fullWidth && aspectRatio === 'video' ? 'w-48 aspect-video' : '',
+            !fullWidth && aspectRatio === 'portrait' ? 'w-28 aspect-3/4' : '',
           ]">
           <img :src="modelValue"
             class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -196,12 +196,13 @@ const removeImage = (url: string) => {
 
       <!-- 3. UPLOAD TRIGGER -->
       <button v-if="multiple || !modelValue" type="button" @click="triggerSelect" :disabled="loading"
-        class="rounded-xl border-2 border-dashed border-slate-200 hover:border-emerald-400 hover:bg-emerald-50 transition-all flex flex-col items-center justify-center gap-2 group disabled:opacity-50 disabled:cursor-not-allowed"
+        class="rounded-xl border-2 border-dashed border-slate-200 hover:border-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/20 dark:border-slate-800 transition-all flex flex-col items-center justify-center gap-2 group disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
         :class="[
-          multiple ? 'w-24 h-24 sm:w-32 sm:h-32' : (fullWidth ? 'w-full' : 'w-24 h-24 sm:w-32 sm:h-32'),
-          aspectRatio === 'square' ? 'aspect-square' : '',
-          aspectRatio === 'video' ? 'aspect-video' : '',
-          aspectRatio === 'portrait' ? 'aspect-3/4' : '',
+          multiple ? 'w-24 h-24 sm:w-32 sm:h-32' : '',
+          !multiple && fullWidth ? 'w-full' : '',
+          !multiple && !fullWidth && aspectRatio === 'square' ? 'w-24 h-24 sm:w-32 sm:h-32 aspect-square' : '',
+          !multiple && !fullWidth && aspectRatio === 'video' ? 'w-48 aspect-video' : '',
+          !multiple && !fullWidth && aspectRatio === 'portrait' ? 'w-28 aspect-3/4' : '',
         ]">
         <div v-if="loading" class="flex flex-col items-center gap-2">
           <AliceLoading size="sm" />
