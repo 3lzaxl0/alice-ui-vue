@@ -43,7 +43,13 @@ function handleFilter() {
 </script>
 
 <template>
-  <AliceView :loading="loading" padding="0">
+  <AliceView 
+    :loading="loading" 
+    padding="0" 
+    :height="tableMode === 'auto' ? 'full' : 'auto'"
+    :scrollable="tableMode !== 'auto'"
+    class="flex-1 min-h-0"
+  >
     <!-- Panel de Filtros Automatizado -->
     <AliceFilterPanel v-if="$slots.filters" @filter="handleFilter">
       <slot name="filters" />

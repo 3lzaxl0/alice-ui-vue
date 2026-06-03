@@ -5,6 +5,7 @@ import AliceLabel from '../Label/Label.vue'
 import AliceText from '../Text/Text.vue'
 import { inputVariants } from './Input.variants'
 import { useInput } from './useInput'
+import { useFilterValidation } from '../FilterPanel/useFilterValidation'
 
 defineOptions({
   name: 'AliceInput',
@@ -60,6 +61,8 @@ const {
   stepUp,
   stepDown,
 } = useInput(props, emit)
+
+useFilterValidation(props)
 
 const isNumber = computed(() => props.type === 'number')
 

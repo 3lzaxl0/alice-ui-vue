@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { flexVariants } from './Flex.variants'
 
 defineOptions({ name: 'AliceFlex' })
 
@@ -24,50 +25,15 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 const classes = computed(() => {
-  const base = props.inline ? 'inline-flex' : 'flex'
-  
-  const directions = {
-    row: 'flex-row',
-    col: 'flex-col',
-    'row-reverse': 'flex-row-reverse',
-    'col-reverse': 'flex-col-reverse',
-  }
-
-  const justifies = {
-    start: 'justify-start',
-    center: 'justify-center',
-    end: 'justify-end',
-    between: 'justify-between',
-    around: 'justify-around',
-    evenly: 'justify-evenly',
-  }
-
-  const aligns = {
-    start: 'items-start',
-    center: 'items-center',
-    end: 'items-end',
-    stretch: 'items-stretch',
-    baseline: 'items-baseline',
-  }
-
-  const gaps = {
-    none: 'gap-0',
-    xs: 'gap-1',
-    sm: 'gap-2',
-    md: 'gap-4',
-    lg: 'gap-6',
-    xl: 'gap-8',
-  }
-
-  return [
-    base,
-    directions[props.direction],
-    justifies[props.justify],
-    aligns[props.align],
-    gaps[props.gap],
-    props.wrap ? 'flex-wrap' : 'flex-nowrap',
-    props.expanded ? 'w-full' : '',
-  ].join(' ')
+  return flexVariants({
+    direction: props.direction,
+    justify: props.justify,
+    align: props.align,
+    gap: props.gap,
+    wrap: props.wrap,
+    inline: props.inline,
+    expanded: props.expanded,
+  })
 })
 </script>
 
@@ -76,3 +42,4 @@ const classes = computed(() => {
     <slot />
   </div>
 </template>
+

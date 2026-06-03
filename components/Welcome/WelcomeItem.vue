@@ -19,13 +19,20 @@ type WelcomeColor =
   | 'error'
   | 'default'
 
-defineProps<{
-  label: string
-  to: string
-  icon: Component
-  description?: string
-  color?: WelcomeColor
-}>()
+withDefaults(
+  defineProps<{
+    label?: string
+    to?: string
+    icon?: Component
+    description?: string
+    color?: WelcomeColor
+  }>(),
+  {
+    label: '',
+    to: '#',
+    color: 'default'
+  }
+)
 </script>
 
 <template>
@@ -35,7 +42,7 @@ defineProps<{
   >
     <div class="flex flex-col h-full gap-3 md:gap-4">
       <!-- Icon Container -->
-      <div :class="welcomeIconVariants({ color })">
+      <div v-if="icon" :class="welcomeIconVariants({ color })">
         <component :is="icon" class="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6" stroke-width="2" />
       </div>
 

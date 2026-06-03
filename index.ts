@@ -140,6 +140,23 @@ import { imageUploadMeta } from "./components/ImageUpload/ImageUpload.meta";
 import { signatureMeta } from "./components/Signature/Signature.meta";
 import { noteMeta } from "./components/Note/Note.meta";
 import { stepsMeta } from "./components/Steps/Steps.meta";
+import { activityItemMeta } from "./components/ActivityItem/ActivityItem.meta";
+import { welcomeMeta } from "./components/Welcome/Welcome.meta";
+import { welcomeItemMeta } from "./components/Welcome/WelcomeItem.meta";
+import { underConstructionMeta } from "./components/UnderConstruction/UnderConstruction.meta";
+import { unauthorizedMeta } from "./components/Unauthorized/Unauthorized.meta";
+import { entityCardMeta } from "./components/EntityCard/EntityCard.meta";
+import { sectionHeaderMeta } from "./components/SectionHeader/SectionHeader.meta";
+import { tableMeta } from "./components/Table/Table.meta";
+import { flexMeta } from "./components/Flex/Flex.meta";
+import { dataListMeta } from "./components/DataList/DataList.meta";
+import { filterPanelMeta } from "./components/FilterPanel/FilterPanel.meta";
+import { panelMeta } from "./components/Panel/Panel.meta";
+import { listViewMeta } from "./layouts/ListView.meta";
+import { layoutMeta } from "./components/Layout/Layout.meta";
+import { containerMeta } from "./components/Container/Container.meta";
+import { sidebarMeta } from "./components/Sidebar/Sidebar.meta";
+import { pageHeaderMeta } from "./components/PageHeader/PageHeader.meta";
 
 export { default as AliceCodeBlock } from "./components/CodeBlock/CodeBlock.vue";
 
@@ -171,4 +188,22 @@ export const ALICE_COMPONENT_METAS = [
   signatureMeta,
   noteMeta,
   stepsMeta,
+  activityItemMeta,
+  welcomeMeta,
+  welcomeItemMeta,
+  underConstructionMeta,
+  unauthorizedMeta,
+  entityCardMeta,
+  sectionHeaderMeta,
+  tableMeta,
+  flexMeta,
+  dataListMeta,
+  filterPanelMeta,
+  panelMeta,
+  listViewMeta,
+  layoutMeta,
+  containerMeta,
+  sidebarMeta,
+  pageHeaderMeta,
 ];
+

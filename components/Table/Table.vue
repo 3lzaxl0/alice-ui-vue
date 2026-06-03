@@ -302,7 +302,7 @@ onUnmounted(() => {
 const isFixedMode = computed(() => {
   if (isFullscreen.value) return false
   if (props.visibleRows) return true
-  return props.mode === 'auto' && isMobile.value
+  return isMobile.value
 })
 
 // Computed viewport style for strict fixed heights
@@ -310,7 +310,10 @@ const viewportStyle = computed(() => {
   const style: Record<string, string> = {
     overflowAnchor: 'none',
     willChange: 'scroll-position',
-    contain: 'strict',
+  }
+
+  if (isFixedMode.value || props.mode === 'auto') {
+    style.contain = 'strict'
   }
 
   if (isFixedMode.value) {
@@ -439,7 +442,7 @@ defineExpose({
         :class="[
           isFullscreen
             ? 'fixed inset-0 z-alice-modal m-0 h-screen w-screen p-2 md:p-4 bg-white dark:bg-slate-950 shadow-2xl overflow-hidden'
-            : ['relative', !hideShadow ? 'shadow-alice-panel' : '', 'bg-white dark:bg-transparent'],
+            : ['relative', !hideShadow ? 'shadow-alice-panel' : '', 'bg-white dark:bg-transparent', 'w-full', 'max-w-full'],
           isFixedMode ? 'h-fit' : 'flex-1 min-h-0',
         ]"
       >

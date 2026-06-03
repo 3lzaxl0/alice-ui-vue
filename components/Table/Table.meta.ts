@@ -1,0 +1,100 @@
+import type { ComponentDoc } from '@features/documentation/domain/entities/component-doc.entity'
+
+export const tableMeta: ComponentDoc = {
+  name: 'AliceTable',
+  description: 'Una tabla premium de alto rendimiento con soporte para scroll virtual, ordenamiento, filtrado avanzado por tipo de dato, redimensionamiento y reordenamiento de columnas (drag-and-drop nativo), selección simple/múltiple por arrastre, persistencia de estados/variantes de usuario, agregación en pie de página y exportación nativa a Excel.',
+  category: 'Visualización',
+  props: [
+    { name: 'columns', type: 'Column<T>[]', default: '[]', description: 'Definición de las columnas de la tabla.' },
+    { name: 'data', type: 'T[]', default: '[]', description: 'Arreglo de objetos con los datos a renderizar.' },
+    { name: 'loading', type: 'boolean', default: 'false', description: 'Muestra un indicador de carga y bloquea la interacción.' },
+    { name: 'mode', type: '"auto" | "fixed"', default: '"fixed"', description: 'auto = ocupa el alto completo del contenedor, fixed = adapta su altura al contenido o filas visibles.' },
+    { name: 'pagination', type: 'boolean', default: 'false', description: 'Habilita la paginación del lado del cliente.' },
+    { name: 'itemsPerPage', type: 'number', default: '10', description: 'Número de elementos por página cuando la paginación está activa.' },
+    { name: 'rowHeight', type: 'number', default: '40', description: 'Altura de cada fila en píxeles (requerido para scroll virtual).' },
+    { name: 'buffer', type: 'number', default: '1', description: 'Cantidad de filas a renderizar fuera del viewport para scroll virtual.' },
+    { name: 'selectionType', type: '"none" | "single" | "multiple"', default: '"none"', description: 'Modo de selección de filas.' },
+    { name: 'selected', type: 'T[]', default: '[]', description: 'Lista de elementos seleccionados (soportado con v-model:selected).' },
+    { name: 'striped', type: 'boolean', default: 'true', description: 'Aplica fondo alterno (cebreado) a las filas de la tabla.' },
+    { name: 'tableId', type: 'string', default: 'undefined', description: 'Identificador único para persistir el estado de la tabla (ancho, visibilidad y orden de columnas) en LocalStorage.' },
+    { name: 'variants', type: 'TableVariant[]', default: '[]', description: 'Lista de variantes/preajustes predefinidos de columnas para la tabla.' },
+    { name: 'hideVariants', type: 'boolean', default: 'false', description: 'Oculta el menú superior de gestión de variantes y personalización de columnas.' },
+    { name: 'hideShadow', type: 'boolean', default: 'false', description: 'Oculta la sombra exterior del contenedor de la tabla.' },
+    { name: 'showDividers', type: 'boolean', default: 'false', description: 'Muestra bordes divisorios verticales entre las columnas.' },
+    { name: 'visibleRows', type: 'number', default: 'undefined', description: 'Fija el número de filas visibles estableciendo un alto estricto en el viewport.' }
+  ],
+  demoOptions: [
+    { key: 'loading', label: 'Cargando', type: 'boolean', value: false },
+    { key: 'pagination', label: 'Paginación', type: 'boolean', value: true },
+    { key: 'striped', label: 'Filas Cebreadas', type: 'boolean', value: true },
+    { key: 'selectionType', label: 'Modo Selección', type: 'select', options: ['none', 'single', 'multiple'], value: 'multiple' },
+    { key: 'showDividers', label: 'Líneas Divisoras', type: 'boolean', value: false },
+    { key: 'mode', label: 'Modo Altura', type: 'select', options: ['fixed', 'auto'], value: 'fixed' }
+  ],
+  codeTemplate: (opts) => {
+    const attrs: string[] = []
+    if (opts.loading) attrs.push(`    :loading="true"`)
+    if (opts.pagination) attrs.push(`    :pagination="true"\n    :items-per-page="5"`)
+    if (!opts.striped) attrs.push(`    :striped="false"`)
+    if (opts.selectionType && opts.selectionType !== 'none') attrs.push(`    selection-type="${opts.selectionType}"`)
+    if (opts.showDividers) attrs.push(`    :show-dividers="true"`)
+    if (opts.mode && opts.mode !== 'fixed') attrs.push(`    mode="${opts.mode}"`)
+
+    const attrsStr = attrs.length > 0 ? '\n' + attrs.join('\n') + '\n  ' : ' '
+    return `<script setup lang="ts">
+import { ref } from 'vue'
+import { AliceTable, type Column } from '@shared/alice-ui'
+
+interface Item {
+  id: number
+  codigo: string
+  nombre: string
+  categoria: string
+  precio: number
+  estado: string
+}
+
+const columns: Column<Item>[] = [
+  { key: 'codigo', header: 'Código', width: '100px', minWidth: '100px', align: 'center' },
+  { key: 'nombre', header: 'Nombre', minWidth: '200px' },
+  { key: 'categoria', header: 'Categoría', width: '150px', minWidth: '150px' },
+  { key: 'precio', header: 'Precio', width: '120px', minWidth: '120px', type: 'currency', align: 'right', footer: 'sum' },
+  { key: 'estado', header: 'Estado', width: '120px', minWidth: '120px', variantMap: { 'A': 'success', 'I': 'error' } }
+]
+
+const items = ref<Item[]>([
+  { id: 1, codigo: 'PROD-01', nombre: 'Laptop Gamer Premium', categoria: 'Tecnología', precio: 1299.90, estado: 'A' },
+  { id: 2, codigo: 'PROD-02', nombre: 'Monitor UltraWide 34"', categoria: 'Tecnología', precio: 450.00, estado: 'A' },
+  { id: 3, codigo: 'PROD-03', nombre: 'Silla Ergonómica', categoria: 'Oficina', precio: 189.99, estado: 'I' }
+])
+
+const selectedItems = ref<Item[]>([])
+</script>
+
+<template>
+  <AliceTable${attrsStr}    :columns="columns"
+    :data="items"
+    v-model:selected="selectedItems"
+    table-id="demo-table"
+  />
+</template>`
+  },
+  showcaseSections: [
+    {
+      title: 'Configuraciones de Tabla',
+      wrapInCard: false,
+      items: [
+        {
+          label: 'Tabla con Características Completas',
+          props: {
+            pagination: true,
+            itemsPerPage: 5,
+            striped: true,
+            selectionType: 'multiple',
+            showDividers: true
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -17,8 +17,8 @@ Alice UI is designed for total standardization. **It is strictly FORBIDDEN to us
 
 ### 🔍 The No-Hallucination Law
 **Do NOT invent props or variants.** The library components have strict API definitions.
-- **Rule**: If you are unsure about a component's capabilities, you MUST read its `.vue`, its `*.meta.ts` (e.g., `Button.meta.ts` which provides metadata, documentation, and real-world usage cases), or its `*.variants.ts` file before proposing or changing code.
-- **Action**: Always prioritize verified props over assumptions, and use the component's metadata/variants registry to understand exactly how properties like `radius`, `variant`, and `design` should be aligned.
+- **Rule**: Before using or referencing any Alice UI component in code, views, or layouts, you MUST first read its `*.meta.ts` file (e.g. `Button.meta.ts`), and check its showcase (`showcases/*.vue`) and sandbox (`sandboxes/*.vue`) files. These document their real-world usage, parameters, slots, and correct examples. If needed, inspect its `.vue` and `*.variants.ts` file.
+- **Action**: Always prioritize verified props and usages over assumptions. Use the component's metadata/variants/showcase/sandbox registries to understand exactly how properties like slots, events, `radius`, `variant`, and `design` should be used.
 
 ### 🏗️ Clean Architecture Law
 All business logic must be completely decoupled from the UI.

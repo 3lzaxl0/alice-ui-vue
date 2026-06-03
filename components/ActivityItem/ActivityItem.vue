@@ -1,7 +1,10 @@
 <script setup lang="ts">
-import { type Component, computed } from 'vue'
+import { type Component } from 'vue'
 import AliceBadge from '../Badge/Badge.vue'
 import AliceText from '../Text/Text.vue'
+import AliceLoading from '../Loading/Loading.vue'
+import { activityItemVariants, iconContainerVariants, amountVariants } from './ActivityItem.variants'
+
 defineOptions({ name: 'AliceActivityItem' })
 
 const props = withDefaults(
@@ -9,7 +12,7 @@ const props = withDefaults(
     /** Icon component to display */
     icon?: Component
     /** Title of the activity */
-    title: string
+    title?: string
     /** Subtitle or date of the activity */
     subtitle?: string
     /** Label for the status badge */
@@ -30,6 +33,7 @@ const props = withDefaults(
     divider?: boolean
   }>(),
   {
+    title: '',
     badgeVariant: 'default',
     variant: 'default',
     interactive: false,
@@ -37,42 +41,19 @@ const props = withDefaults(
     divider: false
   }
 )
-
-const variantClasses = {
-  success: 'bg-success-50 dark:bg-success-500/10 text-success-600',
-  error: 'bg-error-50 dark:bg-error-500/10 text-error-600',
-  info: 'bg-info-50 dark:bg-info-500/10 text-info-600',
-  warning: 'bg-warning-50 dark:bg-warning-500/10 text-warning-600',
-  default: 'bg-slate-50 dark:bg-slate-800/50 text-slate-500'
-}
-
-const amountVariantClasses = {
-  success: 'text-success-600',
-  error: 'text-error-600',
-  info: 'text-info-600',
-  warning: 'text-warning-600',
-  default: 'text-slate-900 dark:text-white'
-}
-
-const iconContainerClass = computed(() => variantClasses[props.variant])
-const amountColorClass = computed(() => amountVariantClasses[props.variant])
 </script>
 
 <template>
   <div
-    class="py-4 flex items-center justify-between group transition-colors px-2 rounded-alice-lg"
-    :class="[
-      interactive ? 'cursor-pointer hover:bg-slate-50/80 dark:hover:bg-white/5 active:scale-[0.98]' : '',
-      loading ? 'opacity-50 pointer-events-none' : '',
-      divider ? 'border-b border-gray-100 dark:border-white/5 last:border-b-0' : ''
-    ]"
+    :class="activityItemVariants({ interactive: props.interactive, loading: props.loading, divider: props.divider })"
   >
+    <AliceLoading :active="loading" :blur="false" :transparent="true" text="" />
+
     <div class="flex items-center gap-4 min-w-0">
       <!-- Icon Container -->
       <div 
         v-if="icon || $slots.icon"
-        class="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 shadow-sm transition-transform group-hover:scale-110"
-        :class="iconContainerClass"
+        :class="iconContainerVariants({ variant: props.variant })"
       >
         <slot name="icon">
           <component :is="icon" v-if="icon" :size="18" />
@@ -90,7 +71,7 @@ const amountColorClass = computed(() => amountVariantClasses[props.variant])
           </AliceText>
           <AliceBadge
             v-if="badgeLabel"
-            :variant="badgeVariant"
+            :variant="badgeVariant === 'default' && variant !== 'default' ? (variant as any) : badgeVariant"
             type="soft"
             :label="badgeLabel"
             class="text-[8px] h-4"
@@ -106,8 +87,7 @@ const amountColorClass = computed(() => amountVariantClasses[props.variant])
           v-if="amount !== undefined"
           tag="span"
           weight="black"
-          class="text-sm tabular-nums"
-          :class="[amountClass || amountColorClass]"
+          :class="amountClass || amountVariants({ variant: props.variant })"
         >
           {{ amount }}
         </AliceText>

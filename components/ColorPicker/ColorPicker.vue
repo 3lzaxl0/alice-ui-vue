@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, watch, computed, inject } from 'vue'
-import { RotateCcw, Hash, CircleDot } from 'lucide-vue-next'
+import { RotateCcw, Hash, CircleDot, Check } from 'lucide-vue-next'
 import { useTheme } from '../../composables/useTheme'
 import AlicePopover from '../Popover/Popover.vue'
 import AliceButton from '../Button/Button.vue'

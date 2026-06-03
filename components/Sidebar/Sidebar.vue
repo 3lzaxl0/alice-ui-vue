@@ -134,6 +134,7 @@ function handleRoleChange(value: string | number) {
 
       // Desktop: Width transition
       expanded ? 'lg:w-64 w-64' : 'lg:w-18 w-64',
+      $attrs.class
     ]"
   >
     <!-- Header: User Profile -->
@@ -179,7 +180,7 @@ function handleRoleChange(value: string | number) {
       <!-- Theme & Color Customization -->
       <div class="flex flex-col gap-2">
         <AliceColorPicker v-if="showColorPicker" @open-change="(val) => isCustomizing = val" />
-        <AliceThemeToggle />
+        <AliceThemeToggle v-if="showThemeToggle" />
       </div>
 
       <SidebarItem
