@@ -3,7 +3,7 @@ import type { ComponentDoc } from '@features/documentation/domain/entities/compo
 export const underConstructionMeta: ComponentDoc = {
   name: 'AliceUnderConstruction',
   description: 'Un layout premium de marcador de posición (placeholder) para páginas o secciones en construcción. Cuenta con un icono animado, título configurable, mensaje descriptivo, slots de personalización y soporte para acciones secundarias.',
-  category: 'Layout',
+  category: 'Vistas',
   props: [
     { name: 'title', type: 'string', default: '"En Construcción"', description: 'Título principal de la vista.' },
     { name: 'message', type: 'string', default: '"¡Próximamente!"', description: 'Mensaje descriptivo secundario.' }

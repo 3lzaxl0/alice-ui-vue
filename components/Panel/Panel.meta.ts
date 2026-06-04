@@ -3,7 +3,7 @@ import type { ComponentDoc } from '@features/documentation/domain/entities/compo
 export const panelMeta: ComponentDoc = {
   name: 'AlicePanel',
   description: 'Contenedor estructural de secciones con cabecera coloreada por variante semántica, ícono opcional y soporte de colapso controlado o autónomo. Ideal para agrupar bloques de contenido dentro de formularios, configuraciones o vistas de detalle.',
-  category: 'Layout',
+  category: 'Contenedores',
   props: [
     { name: 'title', type: 'string', default: '—', description: 'Texto del título en la cabecera del panel. Requerido.' },
     { name: 'description', type: 'string', default: 'undefined', description: 'Texto descriptivo secundario debajo del título.' },

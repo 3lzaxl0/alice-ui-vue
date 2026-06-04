@@ -4,7 +4,7 @@ import { Mail, Phone, Calendar, ShieldCheck } from 'lucide-vue-next'
 export const iconInfoMeta: ComponentDoc = {
   name: 'AliceIconInfo',
   description: 'Componente para visualización compacta de información estructurada (clave-valor) acompañada de un icono contextual, con soporte de alineación horizontal/vertical y variantes semánticas.',
-  category: 'Presentación',
+  category: 'Feedback',
   props: [
     { name: 'icon', type: 'Component', default: 'undefined', description: 'Icono contextual de Lucide que se muestra en un círculo coloreado.' },
     { name: 'label', type: 'string', default: 'undefined', description: 'Etiqueta superior o descriptor del dato (ej. "CORREO ELECTRÓNICO").' },

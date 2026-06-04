@@ -1,12 +1,12 @@
 <script setup lang="ts">
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { AliceFlex, AliceNote } from '@shared/alice-ui'
+import { AliceContainer, AliceFlex, AliceNote } from '@shared/alice-ui'
 
 defineProps<{ demoState: Record<string, any> }>()
 </script>
 
 <template>
-  <div class="w-full p-4 border border-dashed border-slate-200 dark:border-white/10 rounded-alice-lg bg-slate-50/50 dark:bg-slate-900/20">
+  <AliceContainer padding="sm" border-style="dashed">
     <AliceFlex v-bind="demoState">
       <AliceNote variant="info" :show-quotes="false" class="min-w-[80px] min-h-[50px] flex items-center justify-center font-bold">
         Caja 1
@@ -18,5 +18,5 @@ defineProps<{ demoState: Record<string, any> }>()
         Caja 3
       </AliceNote>
     </AliceFlex>
-  </div>
+  </AliceContainer>
 </template>

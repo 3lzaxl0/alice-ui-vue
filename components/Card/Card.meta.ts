@@ -3,7 +3,7 @@ import type { ComponentDoc } from '@features/documentation/domain/entities/compo
 export const cardMeta: ComponentDoc = {
   name: 'AliceCard',
   description: 'Contenedor visual estructurado con soporte de sombras, bordes redondeados, cabeceras y pie de página.',
-  category: 'Presentación',
+  category: 'Contenedores',
   props: [
     { name: 'title', type: 'string', default: "''", description: 'Título principal de la cabecera.' },
     { name: 'subtitle', type: 'string', default: "''", description: 'Subtítulo o descripción corta en la cabecera.' },

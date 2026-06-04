@@ -115,6 +115,8 @@ export { useSequentialLoader, type LoaderStep, type SequentialLoaderOptions } fr
 // Component Metadata Registry
 import { buttonMeta } from "./components/Button/Button.meta";
 import { badgeMeta } from "./components/Badge/Badge.meta";
+import { tooltipMeta } from "./components/Tooltip/Tooltip.meta";
+import { popoverMeta } from "./components/Popover/Popover.meta";
 import { cardMeta } from "./components/Card/Card.meta";
 import { textMeta } from "./components/Text/Text.meta";
 import { switchMeta } from "./components/Switch/Switch.meta";
@@ -157,12 +159,15 @@ import { layoutMeta } from "./components/Layout/Layout.meta";
 import { containerMeta } from "./components/Container/Container.meta";
 import { sidebarMeta } from "./components/Sidebar/Sidebar.meta";
 import { pageHeaderMeta } from "./components/PageHeader/PageHeader.meta";
+import { dashboardLayoutMeta } from "./layouts/DashboardLayout.meta";
 
 export { default as AliceCodeBlock } from "./components/CodeBlock/CodeBlock.vue";
 
 export const ALICE_COMPONENT_METAS = [
   buttonMeta,
   badgeMeta,
+  tooltipMeta,
+  popoverMeta,
   cardMeta,
   textMeta,
   dividerMeta,
@@ -205,5 +210,6 @@ export const ALICE_COMPONENT_METAS = [
   containerMeta,
   sidebarMeta,
   pageHeaderMeta,
+  dashboardLayoutMeta,
 ];
 

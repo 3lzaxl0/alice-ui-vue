@@ -3,7 +3,7 @@ import type { ComponentDoc } from '@features/documentation/domain/entities/compo
 export const sidebarMeta: ComponentDoc = {
   name: 'AliceSidebar',
   description: 'Barra lateral de navegación principal (Sidebar) premium y responsiva. Soporta contracción automática a mini-sidebar con menús flotantes interactivos al hacer hover, perfiles de usuario, conmutadores de roles integrados, selección de color de marca y cambio de tema oscuro.',
-  category: 'Layout',
+  category: 'Navegación',
   props: [
     { name: 'title', type: 'string', default: "''", description: 'Título principal de la barra (ej: nombre de la aplicación).' },
     { name: 'userName', type: 'string', default: "''", description: 'Nombre completo del usuario logueado.' },

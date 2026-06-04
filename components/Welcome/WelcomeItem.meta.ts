@@ -3,7 +3,7 @@ import type { ComponentDoc } from '@features/documentation/domain/entities/compo
 export const welcomeItemMeta: ComponentDoc = {
   name: 'AliceWelcomeItem',
   description: 'Una tarjeta de acceso directo o ítem de navegación premium diseñado para la página de bienvenida o tableros de control. Soporta iconos dinámicos, títulos, descripciones, y 6 variantes de colores de acento.',
-  category: 'Presentación',
+  category: 'Vistas',
   props: [
     { name: 'label', type: 'string', default: 'undefined', description: 'Título o etiqueta de la tarjeta.' },
     { name: 'to', type: 'string', default: 'undefined', description: 'Ruta de destino para la navegación.' },

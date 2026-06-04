@@ -78,36 +78,12 @@ function handleRefresh() {
   },
   showcaseSections: [
     {
-      title: 'Variantes de AlicePageHeader',
+      title: 'Ejemplos de Uso',
       wrapInCard: false,
       items: [
         {
-          label: 'Sólo título',
-          props: { title: 'Reportes Generales' },
-        },
-        {
-          label: 'Con ícono y descripción',
-          props: {
-            title: 'Gestión de Usuarios',
-            description: 'Administra los usuarios y permisos del sistema.',
-          },
-        },
-        {
-          label: 'Con botón de actualizar',
-          props: {
-            title: 'Dashboard',
-            description: 'Vista general de métricas en tiempo real.',
-            showRefresh: true,
-          },
-        },
-        {
-          label: 'Botón en estado de carga',
-          props: {
-            title: 'Cargando datos...',
-            description: 'Sincronizando información con el servidor.',
-            showRefresh: true,
-            refreshing: true,
-          },
+          label: 'Galería de Cabeceras',
+          props: {},
         },
       ],
     },

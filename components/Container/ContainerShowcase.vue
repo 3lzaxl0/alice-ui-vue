@@ -24,7 +24,7 @@ defineProps<{
   <div class="w-full flex flex-col gap-4">
     <AliceContainer
       :padding="typeof stateProps.padding === 'string' ? (stateProps.padding as any) : 'lg'"
-      :radius="typeof stateProps.radius === 'string' ? (stateProps.radius as any) : '3xl'"
+      :radius="typeof stateProps.radius === 'string' ? (stateProps.radius as any) : '2xl'"
       :border-variant="typeof stateProps.borderVariant === 'string' ? (stateProps.borderVariant as any) : 'default'"
       :shadow="typeof stateProps.shadow === 'string' ? (stateProps.shadow as any) : 'sm'"
       :pattern="typeof stateProps.pattern === 'string' ? (stateProps.pattern as any) : 'none'"

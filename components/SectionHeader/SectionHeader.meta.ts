@@ -3,7 +3,7 @@ import type { ComponentDoc } from '@features/documentation/domain/entities/compo
 export const sectionHeaderMeta: ComponentDoc = {
   name: 'AliceSectionHeader',
   description: 'Un encabezado de sección premium con soporte de iconos personalizados y variantes visuales de color semánticas. Ideal para estructurar vistas de formularios o módulos de datos.',
-  category: 'Presentación',
+  category: 'Navegación',
   props: [
     { name: 'title', type: 'string', default: '""', description: 'Título principal de la sección.' },
     { name: 'icon', type: 'Component', default: 'undefined', description: 'Componente de icono de Lucide a renderizar.' },

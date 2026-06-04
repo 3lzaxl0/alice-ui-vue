@@ -3,10 +3,10 @@ import type { ComponentDoc } from '@features/documentation/domain/entities/compo
 export const containerMeta: ComponentDoc = {
   name: 'AliceContainer',
   description: 'Contenedor visual multipropósito con soporte para paddings y bordes redondeados altamente configurables, estados de carga nativos y texturas decorativas de fondo (cebreado/puntos). Diseñado para encapsular y estructurar áreas de contenido genéricas.',
-  category: 'Presentación',
+  category: 'Contenedores',
   props: [
     { name: 'padding', type: 'none | sm | md | lg | xl | 2xl', default: 'lg', description: 'Grosor del espaciado interno (padding) del contenedor.' },
-    { name: 'radius', type: 'none | sm | md | lg | xl | 2xl | 3xl | full', default: '3xl', description: 'Radio de redondeado de las esquinas.' },
+    { name: 'radius', type: 'none | sm | md | lg | xl | 2xl | 3xl | full', default: '2xl', description: 'Radio de redondeado de las esquinas.' },
     { name: 'borderVariant', type: 'default | primary | success | warning | error | info | light | none', default: 'default', description: 'Variante de color de borde del contenedor.' },
     { name: 'shadow', type: 'none | sm | md | lg | xl | panel', default: 'sm', description: 'Fuerza de la sombra proyectada por el contenedor.' },
     { name: 'pattern', type: 'none | zebra | dots', default: 'none', description: 'Patrón o textura de fondo decorativa.' },

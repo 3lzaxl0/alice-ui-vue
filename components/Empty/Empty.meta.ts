@@ -4,7 +4,7 @@ import { Inbox, FolderOpen, Search } from 'lucide-vue-next'
 export const emptyMeta: ComponentDoc = {
   name: 'AliceEmpty',
   description: 'Componente de estado vacío (Empty State) personalizable, ideal para mostrar cuando no hay registros, resultados de búsqueda o datos disponibles. Admite títulos, descripciones, bordes discretos, versiones compactas y botones o acciones personalizadas.',
-  category: 'Presentación',
+  category: 'Feedback',
   props: [
     { name: 'icon', type: 'Component', default: 'undefined', description: 'Icono de Lucide que se muestra arriba del título para dar contexto visual.' },
     { name: 'title', type: 'string', default: 'undefined', description: 'Título opcional en negrita para resumir la situación o estado.' },

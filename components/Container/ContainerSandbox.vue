@@ -9,7 +9,7 @@ defineProps<{ demoState: Record<string, any> }>()
   <AliceContainer
     v-bind="demoState"
     :padding="demoState.padding || 'lg'"
-    :radius="demoState.radius || '3xl'"
+    :radius="demoState.radius || '2xl'"
     :border-variant="demoState.borderVariant || 'default'"
     :shadow="demoState.shadow || 'sm'"
     :pattern="demoState.pattern || 'none'"

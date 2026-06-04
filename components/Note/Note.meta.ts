@@ -3,7 +3,7 @@ import type { ComponentDoc } from '@features/documentation/domain/entities/compo
 export const noteMeta: ComponentDoc = {
   name: 'AliceNote',
   description: 'Un bloque de cita o nota destacada para mostrar advertencias, consejos o información importante en el flujo del texto. Admite variaciones de tamaños, bordes de acento izquierdo y sombreado decorativo.',
-  category: 'Presentación',
+  category: 'Feedback',
   props: [
     { name: 'variant', type: '"info" | "warning" | "success" | "danger" | "neutral"', default: '"warning"', description: 'Estilo de color semántico de la nota.' },
     { name: 'content', type: 'string', default: 'undefined', description: 'Contenido de texto de la nota (se puede usar también mediante el slot por defecto).' },

@@ -26,7 +26,7 @@ const props = withDefaults(
   }>(),
   {
     padding: 'lg',
-    radius: '3xl',
+    radius: '2xl',
     borderVariant: 'default',
     shadow: 'sm',
     pattern: 'none',
