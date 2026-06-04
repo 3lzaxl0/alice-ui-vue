@@ -90,7 +90,10 @@ export function useMultiSelect(
   }
 
   function handleClickOutside(e: MouseEvent) {
-    if (containerRef.value && !containerRef.value.contains(e.target as Node)) {
+    const target = e.target as Node
+    const insideContainer = containerRef.value?.contains(target)
+    const insideListbox = listboxRef.value?.contains(target)
+    if (!insideContainer && !insideListbox) {
       close()
     }
   }

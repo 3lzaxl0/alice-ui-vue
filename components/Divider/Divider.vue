@@ -52,12 +52,13 @@ const styleClass = computed(() =>
  * thick → border-t-[3px] / border-l-[3px] (3px)
  */
 const borderDirectionClass = computed(() => {
-  const map: Record<string, { h: string; v: string }> = {
+  const map = {
     thin:  { h: 'border-t',       v: 'border-l' },
     base:  { h: 'border-t-2',     v: 'border-l-2' },
     thick: { h: 'border-t-[3px]', v: 'border-l-[3px]' },
   }
-  const t = map[props.thickness || 'thin']
+  const key = props.thickness || 'thin'
+  const t = map[key] ?? map.thin
   return props.vertical ? t.v : t.h
 })
 
