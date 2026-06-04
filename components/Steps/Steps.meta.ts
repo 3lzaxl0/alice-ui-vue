@@ -1,4 +1,4 @@
-import type { ComponentDoc } from '@features/documentation/domain/entities/component-doc.entity'
+import type { ComponentDoc } from '../../types'
 
 export const stepsMeta: ComponentDoc = {
   name: 'AliceSteps',

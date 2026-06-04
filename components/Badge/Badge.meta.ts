@@ -1,4 +1,4 @@
-import type { ComponentDoc } from '@features/documentation/domain/entities/component-doc.entity'
+import type { ComponentDoc } from '../../types'
 import { Info, CheckCircle, AlertTriangle } from 'lucide-vue-next'
 
 export const badgeMeta: ComponentDoc = {
