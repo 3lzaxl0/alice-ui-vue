@@ -104,6 +104,11 @@ function highlightCode(rawCode: string): string {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
 
+  // If there are no script or template tags, treat the whole block as pure script/typescript
+  if (!escaped.includes('&lt;script') && !escaped.includes('&lt;template')) {
+    return highlightScript(escaped)
+  }
+
   // Locate the script block
   const scriptRegex = /(&lt;script[\s\S]*?&gt;)([\s\S]*?)(&lt;\/script&gt;)/gi
 
@@ -132,6 +137,14 @@ function highlightCode(rawCode: string): string {
     })
   }
 
+  const htmlTokens: string[] = []
+  // Extract HTML comments first to avoid tag parsing matching them
+  escaped = escaped.replace(/(&lt;!--[\s\S]*?--&gt;)/g, (match: string) => {
+    const token = `___HTML_COMMENT_${htmlTokens.length}___`
+    htmlTokens.push(`<span class="text-slate-500 italic">${match}</span>`)
+    return token
+  })
+
   // Also process the rest of the template code (anything outside script)
   escaped = escaped.replace(/(&lt;\/?[a-zA-Z0-9_-]*)([\s\S]*?)(&gt;)/g, (match: string, tagHead: string, tagBody: string, tagTail: string) => {
     // If the match is a script tag, skip it since we already highlighted it!
@@ -142,16 +155,47 @@ function highlightCode(rawCode: string): string {
     const highlightedHead = `<span class="${tagClass}">${tagHead}</span>`
     const highlightedTail = `<span class="${tagClass}">${tagTail}</span>`
 
-    const highlightedBody = tagBody
-      .replace(/(['"])(.*?)\1/g, '___VAL_START___$2___VAL_END___')
-      .replace(/([\w:-]+)(?=\s*=\s*___VAL_START___)/g, '<span class="text-emerald-400">$1</span>')
-      .replace(/___VAL_START___(.*?)___VAL_END___/g, '<span class="text-amber-300">"$1"</span>')
+    const attrKeys: string[] = []
+    const attrVals: string[] = []
+    
+    let processedBody = tagBody
+      // Extract strings to avoid highlighting inside string values
+      .replace(/(['"])(.*?)\1/g, (m: string) => {
+        const idx = attrVals.length
+        attrVals.push(m)
+        return `___VAL_${idx}___`
+      })
+      
+    // Highlight key attributes (e.g. sidebar-title=...)
+    processedBody = processedBody.replace(/([\w:@#-]+)(?=\s*=\s*___VAL_\d+___)/g, (m: string) => {
+      const idx = attrKeys.length
+      attrKeys.push(`<span class="text-emerald-400">${m}</span>`)
+      return `___KEY_${idx}___`
+    })
 
-    return highlightedHead + highlightedBody + highlightedTail
+    // Highlight shorthand slots/valueless attributes like #sidebar or disabled
+    processedBody = processedBody.replace(/(?<=^|\s)([\w:@#-]+)(?=\s|$)/g, (m: string) => {
+      if (m.startsWith('___VAL_') || m.startsWith('___KEY_')) return m
+      return `<span class="text-emerald-400">${m}</span>`
+    })
+
+    // Restore keys
+    processedBody = processedBody.replace(/___KEY_(\d+)___/g, (m: string, idx: string) => {
+      return attrKeys[parseInt(idx)]
+    })
+
+    // Restore values
+    processedBody = processedBody.replace(/___VAL_(\d+)___/g, (m: string, idx: string) => {
+      return `<span class="text-amber-300">${attrVals[parseInt(idx)]}</span>`
+    })
+
+    return highlightedHead + processedBody + highlightedTail
   })
 
-  // Comments outside script (e.g. HTML comments)
-  escaped = escaped.replace(/(&lt;!--[\s\S]*?--&gt;)/g, '<span class="text-slate-500 italic">$1</span>')
+  // Restore HTML comments
+  for (let i = 0; i < htmlTokens.length; i++) {
+    escaped = escaped.replace(`___HTML_COMMENT_${i}___`, htmlTokens[i])
+  }
 
   // Restore script block if present
   if (hasScript) {

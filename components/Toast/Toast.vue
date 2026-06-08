@@ -9,18 +9,20 @@ const icons = {
   warning: AlertTriangle,
   error: AlertCircle,
   info: Info,
-  date: Info, // Fallback for custom types
+  date: Info,
+  neutral: Info,
 }
 
 const colors = {
   success:
-    'bg-success-50 text-success-800 border-success-200 dark:bg-success-900/20 dark:text-success-300 dark:border-success-800',
+    'bg-success-100/60 text-success-950 border-success-300 dark:bg-success-950/50 dark:text-success-200 dark:border-success-800/80',
   warning:
-    'bg-warning-50 text-warning-800 border-warning-200 dark:bg-warning-900/20 dark:text-warning-300 dark:border-warning-800',
+    'bg-warning-100/60 text-warning-950 border-warning-300 dark:bg-warning-950/50 dark:text-warning-200 dark:border-warning-800/80',
   error:
-    'bg-error-50 text-error-800 border-error-200 dark:bg-error-900/20 dark:text-error-300 dark:border-error-800',
-  info: 'bg-info-50 text-info-800 border-info-200 dark:bg-info-900/20 dark:text-info-300 dark:border-info-800',
-  date: 'bg-gray-50 text-gray-800 border-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-700',
+    'bg-error-100/60 text-error-950 border-error-300 dark:bg-error-950/50 dark:text-error-200 dark:border-error-800/80',
+  info: 'bg-info-100/60 text-info-950 border-info-300 dark:bg-info-950/50 dark:text-info-200 dark:border-info-800/80',
+  date: 'bg-gray-100/60 text-gray-950 border-gray-300 dark:bg-gray-900/50 dark:text-gray-200 dark:border-gray-700/80',
+  neutral: 'bg-gray-100/60 text-gray-950 border-gray-300 dark:bg-gray-900/50 dark:text-gray-200 dark:border-gray-700/80',
 }
 
 defineOptions({
@@ -36,7 +38,7 @@ defineOptions({
       <div
         v-for="toast in toasts"
         :key="toast.id"
-        class="pointer-events-auto flex items-start gap-3 p-4 bg-white dark:bg-slate-900 border shadow-lg relative overflow-hidden rounded-alice-md"
+        class="pointer-events-auto flex items-start gap-3 p-4 border shadow-lg relative overflow-hidden rounded-alice-md backdrop-blur-md"
         :class="[colors[toast.type] || colors.info]"
       >
         <!-- Icon -->

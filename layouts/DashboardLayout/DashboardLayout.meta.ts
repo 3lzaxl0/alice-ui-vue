@@ -1,4 +1,4 @@
-import type { ComponentDoc } from '../types'
+import type { ComponentDoc } from '../../types'
 
 export const dashboardLayoutMeta: ComponentDoc = {
   name: 'AliceDashboardLayout',
@@ -27,26 +27,90 @@ export const dashboardLayoutMeta: ComponentDoc = {
     { key: 'headerTitle', label: 'Header Title', type: 'text', value: 'Panel Principal' },
     { key: 'headerDescription', label: 'Header Description', type: 'text', value: 'Resumen e indicadores clave de rendimiento.' },
     { key: 'showThemeToggle', label: 'Dark Mode Toggle', type: 'boolean', value: true },
-    { key: 'showColorPicker', label: 'Color Picker', type: 'boolean', value: true },
+    { key: 'showColorPicker', label: 'Color Picker', type: 'boolean', value: false },
     { key: 'scrollable', label: 'Content Scrollable', type: 'boolean', value: true },
     { key: 'headerRefreshable', label: 'Header Refreshable', type: 'boolean', value: true },
     { key: 'headerRefreshing', label: 'Header Refreshing', type: 'boolean', value: false },
   ],
   codeTemplate: (opts) => {
-    return `<AliceDashboardLayout
-  sidebar-title="${opts.sidebarTitle || 'Alice Admin'}"
-  user-name="${opts.userName || 'Usuario'}"
-  header-title="${opts.headerTitle || 'Título'}"
-  header-description="${opts.headerDescription || 'Subtítulo'}"
-  :show-color-picker="${opts.showColorPicker ?? true}"
-  :header-refreshable="${opts.headerRefreshable ?? true}"
-  :header-refreshing="${opts.headerRefreshing ?? false}"
->
-  <template #sidebar>
-    <!-- Elementos del Sidebar -->
-  </template>
-  <!-- Contenido principal -->
-</AliceDashboardLayout>`
+    const attrs: string[] = []
+    attrs.push(`    sidebar-title="${opts.sidebarTitle || 'Alice Admin'}"`)
+    attrs.push(`    user-name="${opts.userName || 'Usuario'}"`)
+    if (opts.showThemeToggle === false) attrs.push(`    :show-theme-toggle="false"`)
+    if (opts.showColorPicker === true) attrs.push(`    :show-color-picker="true"`)
+    if (opts.showLogout === false) attrs.push(`    :show-logout="false"`)
+    if (opts.scrollable === true) attrs.push(`    :scrollable="true"`)
+    if (opts.headerRefreshable === true) attrs.push(`    header-refreshable`)
+    if (opts.headerRefreshing === true) attrs.push(`    :header-refreshing="true"`)
+    if (opts.headerTitle) attrs.push(`    header-title="${opts.headerTitle}"`)
+    if (opts.headerDescription) attrs.push(`    header-description="${opts.headerDescription}"`)
+
+    const attrsStr = attrs.length > 0 ? '\n' + attrs.join('\n') + '\n  ' : ' '
+
+    return `<script setup lang="ts">
+import { ref } from 'vue'
+import {
+  AliceDashboardLayout,
+  AliceSidebarGroup,
+  AliceSidebarItem,
+  AliceFlex,
+  AliceCard,
+  AliceText
+} from '@shared/alice-ui'
+import { LayoutDashboard, Users } from 'lucide-vue-next'
+
+const activeMenu = ref('dashboard')
+const roles = [
+  { domainCode: 'ADMIN', roleName: 'Administrador' },
+  { domainCode: 'USER', roleName: 'Operador' }
+]
+const activeRole = ref('ADMIN')
+
+function handleLogout() {
+  console.log('Sesión cerrada')
+}
+
+function handleSwitchRole(code: string) {
+  activeRole.value = code
+}
+</script>
+
+<template>
+  <AliceDashboardLayout${attrsStr}  :user-roles="roles"
+    v-model:active-role-code="activeRole"
+    @logout="handleLogout"
+    @switch-role="handleSwitchRole"
+  >
+    <!-- Slots del Menú Lateral -->
+    <template #sidebar>
+      <AliceSidebarGroup title="Navegación" />
+      <AliceSidebarItem
+        label="Dashboard"
+        :icon="LayoutDashboard"
+        :active="activeMenu === 'dashboard'"
+        @click="activeMenu = 'dashboard'"
+      />
+      <AliceSidebarItem
+        label="Usuarios"
+        :icon="Users"
+        :active="activeMenu === 'users'"
+        @click="activeMenu = 'users'"
+      />
+    </template>
+
+    <!-- Contenido Principal -->
+    <AliceFlex direction="col" gap="md" class="w-full">
+      <AliceCard radius="xl">
+        <AliceText v-if="activeMenu === 'dashboard'" variant="body">
+          Bienvenido al panel de control principal.
+        </AliceText>
+        <AliceText v-else variant="body">
+          Contenido de la sección de usuarios.
+        </AliceText>
+      </AliceCard>
+    </AliceFlex>
+  </AliceDashboardLayout>
+</template>`
   },
   showcaseSections: [
     {

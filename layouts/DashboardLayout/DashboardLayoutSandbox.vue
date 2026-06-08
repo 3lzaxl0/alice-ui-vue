@@ -67,7 +67,7 @@ function handleRefresh() {
       :header-description="props.demoState.headerDescription || 'Vista rápida del sistema'"
       :show-theme-toggle="props.demoState.showThemeToggle ?? true"
       :show-logout="props.demoState.showLogout ?? true"
-      :show-color-picker="props.demoState.showColorPicker ?? true"
+      :show-color-picker="props.demoState.showColorPicker ?? false"
       :scrollable="props.demoState.scrollable ?? true"
       header-refreshable
       @logout="handleLogout"

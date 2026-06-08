@@ -132,7 +132,7 @@ const centerStyle = computed(() => ({
     </div>
 
     <!-- LEFT ZONE -->
-    <div v-if="hasLeft" style="grid-area: left; min-width: 0; min-height: 0; height: 100%; overflow: hidden;">
+    <div v-if="hasLeft" style="grid-area: left; min-width: 0; min-height: 0; height: 100%; overflow: clip;">
       <slot name="left" />
     </div>
 

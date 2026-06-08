@@ -1,6 +1,7 @@
 // Layouts
-export { default as AliceDashboardLayout } from "./layouts/DashboardLayout.vue";
-export { default as AliceListView } from "./layouts/ListView.vue";
+export { default as AliceDashboardLayout } from "./layouts/DashboardLayout/DashboardLayout.vue";
+export { default as AliceListView } from "./layouts/ListView/ListView.vue";
+export { default as AliceSearchList, type SearchListOption } from "./layouts/SearchList/SearchList.vue";
 
 // Components - Button
 export { default as AliceButton } from "./components/Button/Button.vue";
@@ -10,6 +11,7 @@ export { default as AliceInput } from "./components/Input/Input.vue";
 export { default as AliceCheckbox } from "./components/Checkbox/Checkbox.vue";
 export { default as AliceRadio } from "./components/Radio/Radio.vue";
 export { default as AliceSwitch } from "./components/Switch/Switch.vue";
+export { default as AliceSlider } from "./components/Slider/Slider.vue";
 
 // Components - Feedback
 export { default as AliceBadge } from "./components/Badge/Badge.vue";
@@ -24,9 +26,9 @@ export { default as AliceBanner } from "./components/Banner/Banner.vue";
 export { default as AliceLoading } from "./components/Loading/Loading.vue";
 export { default as AliceProgress } from "./components/Progress/Progress.vue";
 export { default as AliceEntityCard } from "./components/EntityCard/EntityCard.vue";
-import { 
+import {
   useToast as useToastHook,
-  addAliceToast as addAliceToastFn 
+  addAliceToast as addAliceToastFn
 } from "./components/Toast/useToast";
 export const useAliceToast = useToastHook;
 export const addAliceToast = addAliceToastFn;
@@ -74,6 +76,7 @@ export { default as AliceUnderConstruction } from "./components/UnderConstructio
 export { default as AliceThemeProvider } from "./components/ThemeProvider/ThemeProvider.vue";
 export { default as AliceThemeToggle } from "./components/ThemeToggle/ThemeToggle.vue";
 export { default as AliceColorPicker } from "./components/ColorPicker/ColorPicker.vue";
+export { default as AliceThemeColorPicker } from "./components/ThemeColorPicker/ThemeColorPicker.vue";
 export { default as AliceSegmentedControl } from "./components/SegmentedControl/SegmentedControl.vue";
 export { default as AliceImageUpload } from "./components/ImageUpload/ImageUpload.vue";
 export { default as AliceImage } from "./components/Image/Image.vue";
@@ -154,12 +157,23 @@ import { flexMeta } from "./components/Flex/Flex.meta";
 import { dataListMeta } from "./components/DataList/DataList.meta";
 import { filterPanelMeta } from "./components/FilterPanel/FilterPanel.meta";
 import { panelMeta } from "./components/Panel/Panel.meta";
-import { listViewMeta } from "./layouts/ListView.meta";
+import { listViewMeta } from "./layouts/ListView/ListView.meta.ts";
+import { searchListMeta } from "./layouts/SearchList/SearchList.meta.ts";
 import { layoutMeta } from "./components/Layout/Layout.meta";
 import { containerMeta } from "./components/Container/Container.meta";
 import { sidebarMeta } from "./components/Sidebar/Sidebar.meta";
 import { pageHeaderMeta } from "./components/PageHeader/PageHeader.meta";
-import { dashboardLayoutMeta } from "./layouts/DashboardLayout.meta";
+import { dashboardLayoutMeta } from "./layouts/DashboardLayout/DashboardLayout.meta.ts";
+import { toastMeta } from "./components/Toast/Toast.meta";
+import { imageMeta } from "./components/Image/Image.meta";
+import { imagePreviewMeta } from "./components/ImagePreview/ImagePreview.meta";
+import { sliderMeta } from "./components/Slider/Slider.meta";
+import { bannerMeta } from "./components/Banner/Banner.meta";
+import { loadingMeta } from "./components/Loading/Loading.meta";
+import { progressMeta } from "./components/Progress/Progress.meta";
+import { themeToggleMeta } from "./components/ThemeToggle/ThemeToggle.meta";
+import { colorPickerMeta } from "./components/ColorPicker/ColorPicker.meta";
+import { themeColorPickerMeta } from "./components/ThemeColorPicker/ThemeColorPicker.meta";
 
 export { default as AliceCodeBlock } from "./components/CodeBlock/CodeBlock.vue";
 
@@ -206,10 +220,21 @@ export const ALICE_COMPONENT_METAS = [
   filterPanelMeta,
   panelMeta,
   listViewMeta,
+  searchListMeta,
   layoutMeta,
   containerMeta,
   sidebarMeta,
   pageHeaderMeta,
   dashboardLayoutMeta,
+  toastMeta,
+  imageMeta,
+  imagePreviewMeta,
+  sliderMeta,
+  bannerMeta,
+  loadingMeta,
+  progressMeta,
+  themeToggleMeta,
+  colorPickerMeta,
+  themeColorPickerMeta,
 ];
 

@@ -18,7 +18,7 @@ export const sidebarMeta: ComponentDoc = {
     { key: 'title', label: 'Título App', type: 'text', value: 'Alice Portal' },
     { key: 'userName', label: 'Usuario', type: 'text', value: 'Alberto Alexander' },
     { key: 'showThemeToggle', label: 'Conmutador Tema', type: 'boolean', value: true },
-    { key: 'showColorPicker', label: 'Selector Color', type: 'boolean', value: true },
+    { key: 'showColorPicker', label: 'Selector Color', type: 'boolean', value: false },
     { key: 'showLogout', label: 'Botón Salir', type: 'boolean', value: true },
     { key: 'persistence', label: 'Persistir Estado', type: 'boolean', value: false }
   ],
@@ -107,7 +107,7 @@ function onSwitchRole(role: string) {
           props: {
             title: 'Alice Admin',
             userName: 'Alberto Alexander',
-            showColorPicker: true,
+            showColorPicker: false,
             showThemeToggle: true,
             showLogout: true
           }

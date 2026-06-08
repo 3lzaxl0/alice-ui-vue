@@ -3,7 +3,7 @@ import { type Component } from 'vue'
 import { containerVariants, buttonVariants } from './SegmentedControl.variants'
 
 interface Option {
-  label: string
+  label?: string
   value: string | number
   icon?: Component
 }
@@ -17,11 +17,11 @@ const props = withDefaults(defineProps<{
   options: Option[]
   disabled?: boolean
   expanded?: boolean
-  gap?: 'sm' | 'md' | 'lg'
+  size?: 'sm' | 'md' | 'lg'
 }>(), {
   disabled: false,
   expanded: false,
-  gap: 'md'
+  size: 'md'
 })
 
 const emit = defineEmits<{
@@ -37,20 +37,21 @@ const select = (value: string | number) => {
 </script>
 
 <template>
-  <div :class="containerVariants({ gap, expanded, disabled })">
+  <div :class="containerVariants({ expanded, disabled })">
     <button
       v-for="option in options"
       :key="option.value"
       type="button"
       @click="select(option.value)"
-      :class="buttonVariants({ active: modelValue === option.value, disabled })"
+      :class="buttonVariants({ active: modelValue === option.value, size, expanded, disabled })"
       :disabled="disabled"
     >
       <component 
         :is="option.icon" 
         v-if="option.icon" 
       />
-      <span>{{ option.label }}</span>
+      <span v-if="option.label">{{ option.label }}</span>
     </button>
   </div>
 </template>
+

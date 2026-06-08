@@ -4,7 +4,7 @@ import { Menu, LogOut, UserCircle } from 'lucide-vue-next'
 import SidebarItem from './SidebarItem.vue'
 import DropdownMenu from '../DropdownMenu/DropdownMenu.vue'
 import AliceThemeToggle from '../ThemeToggle/ThemeToggle.vue'
-import AliceColorPicker from '../ColorPicker/ColorPicker.vue'
+import AliceThemeColorPicker from '../ThemeColorPicker/ThemeColorPicker.vue'
 
 defineOptions({
   name: 'AliceSidebar',
@@ -179,7 +179,7 @@ function handleRoleChange(value: string | number) {
 
       <!-- Theme & Color Customization -->
       <div class="flex flex-col gap-2">
-        <AliceColorPicker v-if="showColorPicker" @open-change="(val) => isCustomizing = val" />
+        <AliceThemeColorPicker v-if="showColorPicker" @open-change="(val) => isCustomizing = val" />
         <AliceThemeToggle v-if="showThemeToggle" />
       </div>
 

@@ -31,6 +31,12 @@ const computedClass = computed(() =>
   sidebarItemVariants({ active: props.active, variant: props.variant, design: props.design })
 )
 
+const tag = computed(() => {
+  if (props.isButton) return 'button'
+  if (props.to) return 'RouterLink'
+  return 'button'
+})
+
 // --- Flyout state ---
 const itemEl = ref<HTMLElement | null>(null)
 const showFlyout = ref(false)
@@ -82,10 +88,11 @@ function handleFlyoutLeave() {
     @mouseleave="handleItemLeave"
   >
     <component
-      :is="isButton ? 'button' : 'RouterLink'"
-      :to="!isButton ? to : undefined"
+      :is="tag"
+      :to="tag === 'RouterLink' ? to : undefined"
+      :type="tag === 'button' ? 'button' : undefined"
       :class="computedClass"
-      @click="isButton ? emit('click') : undefined"
+      @click="emit('click')"
     >
       <div class="flex items-center gap-2">
         <div class="shrink-0 flex items-center justify-center w-6 h-6">
@@ -118,11 +125,12 @@ function handleFlyoutLeave() {
       @mouseleave="handleFlyoutLeave"
     >
       <component
-        :is="isButton ? 'button' : 'RouterLink'"
-        :to="!isButton ? to : undefined"
+        :is="tag"
+        :to="tag === 'RouterLink' ? to : undefined"
+        :type="tag === 'button' ? 'button' : undefined"
         :class="computedClass"
         class="w-full"
-        @click="isButton ? (emit('click'), showFlyout = false) : (showFlyout = false)"
+        @click="emit('click'), showFlyout = false"
       >
         <div class="flex items-center gap-2">
           <div class="shrink-0 flex items-center justify-center w-6 h-6">

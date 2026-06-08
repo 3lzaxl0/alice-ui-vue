@@ -1,7 +1,7 @@
 <script setup lang="ts" generic="T">
-import AliceView from '../components/View/View.vue'
-import AliceFilterPanel from '../components/FilterPanel/FilterPanel.vue'
-import AliceTable, { type Column } from '../components/Table/Table.vue'
+import AliceView from '../../components/View/View.vue'
+import AliceFilterPanel from '../../components/FilterPanel/FilterPanel.vue'
+import AliceTable, { type Column } from '../../components/Table/Table.vue'
 
 defineOptions({
   name: 'AliceListView',
@@ -43,9 +43,9 @@ function handleFilter() {
 </script>
 
 <template>
-  <AliceView 
-    :loading="loading" 
-    padding="0" 
+  <AliceView
+    :loading="loading"
+    padding="0"
     :height="tableMode === 'auto' ? 'full' : 'auto'"
     :scrollable="tableMode !== 'auto'"
     class="flex-1 min-h-0"

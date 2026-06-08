@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, type Component } from 'vue'
 import { trackVariants, knobVariants } from './Switch.variants'
 
 interface Props {
@@ -10,13 +10,16 @@ interface Props {
   label?: string
   variant?: 'primary' | 'status'
   size?: 'sm' | 'md' | 'lg'
+  icon?: Component
+  checkedIcon?: Component
+  uncheckedIcon?: Component
 }
 
 const props = withDefaults(defineProps<Props>(), {
   modelValue: false,
   disabled: false,
   variant: 'primary',
-  size: 'md',
+  size: 'sm',
 })
 
 const emit = defineEmits<{
@@ -48,7 +51,7 @@ const colorClass = computed(() => {
   // default / primary
   return isChecked.value
     ? 'bg-primary-600 border-primary-600 dark:bg-primary-500 dark:border-primary-500'
-    : 'bg-slate-200 dark:bg-white/10 border-slate-300 dark:border-white/10 group-hover:border-slate-400 dark:group-hover:border-white/20'
+    : 'bg-slate-200 dark:bg-slate-800 border-slate-300 dark:border-white/10 group-hover:border-slate-400 dark:group-hover:border-white/20'
 })
 
 // Translation for knob on checked state depending on size
@@ -56,11 +59,25 @@ const translateClass = computed(() => {
   if (!isChecked.value) return 'translate-x-0'
   
   const translates = {
-    sm: 'translate-x-3',
-    md: 'translate-x-4',
-    lg: 'translate-x-6',
+    sm: 'translate-x-5',
+    md: 'translate-x-6',
+    lg: 'translate-x-8',
   }
   return translates[props.size]
+})
+
+const currentIcon = computed(() => {
+  if (isChecked.value && props.checkedIcon) return props.checkedIcon
+  if (!isChecked.value && props.uncheckedIcon) return props.uncheckedIcon
+  return props.icon
+})
+
+const iconColorClass = computed(() => {
+  if (props.disabled) return 'text-slate-400 dark:text-slate-600'
+  if (props.variant === 'status') {
+    return isChecked.value ? 'text-emerald-600 dark:text-emerald-500' : 'text-rose-600 dark:text-rose-500'
+  }
+  return isChecked.value ? 'text-primary-600 dark:text-primary-400' : 'text-slate-400 dark:text-slate-500'
 })
 </script>
 
@@ -93,7 +110,15 @@ const translateClass = computed(() => {
             knobVariants({ size }),
             translateClass
           ]"
-        ></div>
+        >
+          <component
+            v-if="currentIcon"
+            :is="currentIcon"
+            :size="size === 'sm' ? 10 : size === 'lg' ? 16 : 12"
+            :class="iconColorClass"
+            stroke-width="2.5"
+          />
+        </div>
       </div>
 
       <!-- Focus Ring -->
@@ -118,3 +143,4 @@ const translateClass = computed(() => {
     </label>
   </div>
 </template>
+

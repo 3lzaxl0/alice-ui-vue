@@ -1,6 +1,6 @@
 import { ref } from 'vue'
 
-export type ToastType = 'success' | 'date' | 'error' | 'warning' | 'info'
+export type ToastType = 'success' | 'date' | 'error' | 'warning' | 'info' | 'neutral'
 
 export interface Toast {
   id: string

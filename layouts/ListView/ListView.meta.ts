@@ -1,4 +1,4 @@
-import type { ComponentDoc } from '../types'
+import type { ComponentDoc } from '../../types'
 
 export const listViewMeta: ComponentDoc = {
   name: 'AliceListView',

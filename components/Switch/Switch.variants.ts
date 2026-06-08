@@ -1,7 +1,7 @@
 import { cva } from "class-variance-authority";
 
 export const trackVariants = cva(
-  "relative rounded-full transition-colors duration-200 flex items-center border select-none outline-none",
+  "relative rounded-full transition-all duration-300 flex items-center border select-none outline-none px-1",
   {
     variants: {
       variant: {
@@ -9,9 +9,9 @@ export const trackVariants = cva(
         status: "",  // Handled conditionally by component state
       },
       size: {
-        sm: "w-7 h-4 px-0.5",
-        md: "w-9 h-5 px-0.5",
-        lg: "w-12 h-7 px-0.5",
+        sm: "w-11 h-6",
+        md: "w-14 h-8",
+        lg: "w-[4.5rem] h-10",
       },
       disabled: {
         true: "opacity-50 cursor-not-allowed grayscale",
@@ -20,20 +20,20 @@ export const trackVariants = cva(
     },
     defaultVariants: {
       variant: "primary",
-      size: "md",
+      size: "sm",
       disabled: false,
     }
   }
 );
 
 export const knobVariants = cva(
-  "bg-white rounded-full shadow-alice-sm transition-transform duration-200 ease-out transform",
+  "bg-white dark:bg-slate-900 rounded-full shadow-md transition-all duration-300 ease-out transform flex items-center justify-center",
   {
     variants: {
       size: {
-        sm: "w-2.5 h-2.5",
-        md: "w-3.5 h-3.5",
-        lg: "w-5 h-5",
+        sm: "w-4 h-4",
+        md: "w-6 h-6",
+        lg: "w-8 h-8",
       }
     },
     defaultVariants: {
@@ -41,3 +41,4 @@ export const knobVariants = cva(
     }
   }
 );
+

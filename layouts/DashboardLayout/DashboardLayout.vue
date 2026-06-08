@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { type Component } from 'vue'
 import { useRoute } from 'vue-router'
-import AliceSidebar from '../components/Sidebar/Sidebar.vue'
-import AlicePageHeader from '../components/PageHeader/PageHeader.vue'
-import AliceToast from '../components/Toast/Toast.vue'
+import AliceSidebar from '../../components/Sidebar/Sidebar.vue'
+import AlicePageHeader from '../../components/PageHeader/PageHeader.vue'
+import AliceToast from '../../components/Toast/Toast.vue'
 
 defineOptions({
   name: 'AliceDashboardLayout',

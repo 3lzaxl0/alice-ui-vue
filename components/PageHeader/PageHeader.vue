@@ -17,12 +17,12 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <div class="px-6 py-6 pb-2 shrink-0 flex items-center justify-between gap-4">
+  <div class="px-4 py-4 pb-0 shrink-0 flex items-center justify-between gap-4">
     <div class="flex items-center gap-3 min-w-0">
       <component :is="icon" v-if="icon" :size="28" class="text-primary-600 dark:text-primary-400 shrink-0" />
       <div class="min-w-0">
         <h1
-          class="text-2xl font-bold text-gray-900 dark:text-white tracking-tight leading-8 mb-1 truncate"
+          class="text-2xl font-bold text-gray-900 dark:text-white tracking-tight leading-8 truncate"
         >
           {{ title }}
         </h1>

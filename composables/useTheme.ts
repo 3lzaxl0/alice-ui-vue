@@ -1,45 +1,88 @@
-import { ref, watch } from 'vue'
+import { ref, computed } from 'vue'
 import { injectThemeScale } from '../utils/theme'
 
 const THEME_STORAGE_KEY = 'alice-theme'
 const PRIMARY_COLOR_STORAGE_KEY = 'alice-primary-color'
 const DEFAULT_PRIMARY_COLOR = '#3b82f6'
 
+export type ThemeMode = 'light' | 'dark' | 'system'
+
+// Helper to determine if media query is dark
+const getSystemDark = () => {
+  if (typeof window === 'undefined') return false
+  return window.matchMedia('(prefers-color-scheme: dark)').matches
+}
+
 // Shared state
-const isDark = ref(localStorage.getItem(THEME_STORAGE_KEY) === 'dark')
+const theme = ref<ThemeMode>((localStorage.getItem(THEME_STORAGE_KEY) as ThemeMode) || 'system')
 const primaryColor = ref(localStorage.getItem(PRIMARY_COLOR_STORAGE_KEY) || DEFAULT_PRIMARY_COLOR)
+const systemIsDark = ref(getSystemDark())
+
+// Watch system theme change
+if (typeof window !== 'undefined') {
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+    systemIsDark.value = e.matches
+    if (theme.value === 'system') {
+      applyThemeClass(e.matches)
+    }
+  })
+}
+
+const isDark = computed(() => {
+  if (theme.value === 'system') {
+    return systemIsDark.value
+  }
+  return theme.value === 'dark'
+})
+
+function applyThemeClass(dark: boolean) {
+  if (typeof document === 'undefined') return
+  document.documentElement.classList.add('theme-transitioning')
+  if (dark) {
+    document.documentElement.classList.add('dark')
+  } else {
+    document.documentElement.classList.remove('dark')
+  }
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      document.documentElement.classList.remove('theme-transitioning')
+    })
+  })
+}
 
 /**
  * Alice UI Theme Composable
- * Centralizes theme (light/dark) and semantic color customization logic.
+ * Centralizes theme (light/dark/system) and semantic color customization logic.
  */
 export function useTheme() {
   /**
-   * Toggles between light and dark mode with a transition lock to prevent lag.
+   * Sets the theme explicitly.
    */
-  function toggleTheme() {
-    const isDarkTheme = !isDark.value
-    
-    // Lock transitions to prevent lag spike when changing many elements at once
-    document.documentElement.classList.add('theme-transitioning')
-    
-    isDark.value = isDarkTheme
-    const html = document.documentElement
-    
-    if (isDark.value) {
-      html.classList.add('dark')
-      localStorage.setItem(THEME_STORAGE_KEY, 'dark')
+  function setTheme(newTheme: ThemeMode) {
+    theme.value = newTheme
+    localStorage.setItem(THEME_STORAGE_KEY, newTheme)
+    applyThemeClass(isDark.value)
+  }
+
+  /**
+   * Toggles between themes with transition lock.
+   */
+  function toggleTheme(allowSystem = false) {
+    if (allowSystem) {
+      if (theme.value === 'light') {
+        setTheme('dark')
+      } else if (theme.value === 'dark') {
+        setTheme('system')
+      } else {
+        setTheme('light')
+      }
     } else {
-      html.classList.remove('dark')
-      localStorage.setItem(THEME_STORAGE_KEY, 'light')
+      if (isDark.value) {
+        setTheme('light')
+      } else {
+        setTheme('dark')
+      }
     }
-    
-    // Release transition lock
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        document.documentElement.classList.remove('theme-transitioning')
-      })
-    })
   }
 
   /**
@@ -62,22 +105,20 @@ export function useTheme() {
    * Initializes theme and colors from localStorage or defaults.
    */
   function initTheme() {
-    if (isDark.value) {
-      document.documentElement.classList.add('dark')
-    } else {
-      document.documentElement.classList.remove('dark')
-    }
-    
+    applyThemeClass(isDark.value)
     // Always inject the primary color on init
     injectThemeScale('primary', primaryColor.value)
   }
 
   return {
+    theme,
     isDark,
     primaryColor,
+    setTheme,
     toggleTheme,
     setPrimaryColor,
     resetPrimaryColor,
     initTheme,
   }
 }
+
