@@ -126,6 +126,8 @@ import { switchMeta } from "./components/Switch/Switch.meta";
 import { dividerMeta } from "./components/Divider/Divider.meta";
 import { emptyMeta } from "./components/Empty/Empty.meta";
 import { iconInfoMeta } from "./components/IconInfo/IconInfo.meta";
+import { iconMeta } from "./components/Icon/Icon.meta";
+import { gridMeta } from "./components/Grid/Grid.meta";
 import { statMeta } from "./components/Stat/Stat.meta";
 import { statBarMeta } from "./components/StatBar/StatBar.meta";
 import { carouselMeta } from "./components/Carousel/Carousel.meta";
@@ -188,6 +190,8 @@ export const ALICE_COMPONENT_METAS = [
   switchMeta,
   emptyMeta,
   iconInfoMeta,
+  iconMeta,
+  gridMeta,
   statMeta,
   statBarMeta,
   carouselMeta,

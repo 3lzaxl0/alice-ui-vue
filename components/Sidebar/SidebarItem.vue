@@ -84,6 +84,7 @@ function handleFlyoutLeave() {
   <div
     ref="itemEl"
     class="w-full"
+    v-bind="$attrs"
     @mouseenter="handleItemEnter"
     @mouseleave="handleItemLeave"
   >

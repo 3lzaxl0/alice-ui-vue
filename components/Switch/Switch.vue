@@ -44,8 +44,8 @@ function toggle() {
 const colorClass = computed(() => {
   if (props.variant === 'status') {
     return isChecked.value
-      ? 'bg-emerald-500 border-emerald-500 dark:bg-emerald-600 dark:border-emerald-600'
-      : 'bg-rose-500 border-rose-500 dark:bg-rose-600 dark:border-rose-600 group-hover:bg-rose-600 dark:group-hover:bg-rose-700'
+      ? 'bg-success-500 border-success-500 dark:bg-success-600 dark:border-success-600'
+      : 'bg-error-500 border-error-500 dark:bg-error-600 dark:border-error-600 group-hover:bg-error-600 dark:group-hover:bg-error-700'
   }
   
   // default / primary
@@ -75,7 +75,7 @@ const currentIcon = computed(() => {
 const iconColorClass = computed(() => {
   if (props.disabled) return 'text-slate-400 dark:text-slate-600'
   if (props.variant === 'status') {
-    return isChecked.value ? 'text-emerald-600 dark:text-emerald-500' : 'text-rose-600 dark:text-rose-500'
+    return isChecked.value ? 'text-success-600 dark:text-success-500' : 'text-error-600 dark:text-error-500'
   }
   return isChecked.value ? 'text-primary-600 dark:text-primary-400' : 'text-slate-400 dark:text-slate-500'
 })

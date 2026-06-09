@@ -7,9 +7,10 @@ export interface SearchListOption {
 </script>
 
 <script setup lang="ts">
-import { ref, watch, nextTick } from 'vue'
+import { ref, watch, nextTick, type ComponentPublicInstance } from 'vue'
 import AliceSearchInput from '../../components/SearchInput/SearchInput.vue'
 import AliceText from '../../components/Text/Text.vue'
+import AliceCard from '../../components/Card/Card.vue'
 
 defineOptions({ name: 'AliceSearchList' })
 
@@ -41,7 +42,7 @@ const emit = defineEmits<{
 }>()
 
 const searchVal = ref<SearchListOption | null>(null)
-const scrollContainerRef = ref<HTMLElement | null>(null)
+const cardRef = ref<ComponentPublicInstance | null>(null)
 
 function handleSelectSearch(result: SearchListOption | null) {
   if (result) {
@@ -59,7 +60,8 @@ watch(
   () => props.activeIndex,
   () => {
     nextTick(() => {
-      const activeEl = scrollContainerRef.value?.querySelector(
+      const scrollContainer = cardRef.value?.$el?.querySelector('.overflow-y-auto')
+      const activeEl = scrollContainer?.querySelector(
         `.${props.activeItemClass}`,
       ) as HTMLElement | null
       if (activeEl) {
@@ -67,37 +69,39 @@ watch(
       }
     })
   },
+  { immediate: true }
 )
 </script>
 
 <template>
   <!-- overflow-clip mantiene el clipping visual de las esquinas redondeadas
        sin crear un scroll container que intercepte scrollIntoView -->
-  <div class="h-full flex flex-col rounded-xl border border-gray-100 dark:border-white/10 bg-white dark:bg-slate-900" style="overflow: clip;">
-
+  <AliceCard
+    ref="cardRef"
+    height="full"
+    radius="xl"
+    shadow="none"
+  >
     <!-- Header fijo: título + slot adicional + buscador -->
-    <div class="shrink-0 flex flex-col gap-3 p-4 border-b border-gray-100 dark:border-white/5">
-      <AliceText v-if="title" variant="subtitle" color="default" weight="bold">
-        {{ title }}
-      </AliceText>
-      <slot name="header" />
-      <AliceSearchInput
-        id="search-list-input"
-        :placeholder="searchPlaceholder"
-        :results="searchOptions"
-        :model-value="searchVal"
-        :clearable="true"
-        @update:model-value="handleSelectSearch"
-        @search="handleSearch"
-      />
-    </div>
+    <template #header>
+      <div class="flex flex-col gap-3 w-full">
+        <AliceText v-if="title" variant="subtitle" color="default" weight="bold">
+          {{ title }}
+        </AliceText>
+        <slot name="header" />
+        <AliceSearchInput
+          id="search-list-input"
+          :placeholder="searchPlaceholder"
+          :results="searchOptions"
+          :model-value="searchVal"
+          :clearable="true"
+          @update:model-value="handleSelectSearch"
+          @search="handleSearch"
+        />
+      </div>
+    </template>
 
-    <!-- Contenedor scroll con ref directo -->
-    <div
-      ref="scrollContainerRef"
-      class="flex-1 min-h-0 overflow-y-auto p-4 flex flex-col gap-0 custom-scrollbar"
-    >
-      <slot />
-    </div>
-  </div>
+    <!-- Slot por defecto del Card (que automáticamente recibe la clase overflow-y-auto de height="full") -->
+    <slot />
+  </AliceCard>
 </template>
