@@ -9,7 +9,7 @@ const groupHoverClasses = 'group-hover:bg-primary-50 dark:group-hover:bg-slate-8
 export const tableVariants = {
   header: `sticky top-0 z-50 text-xs uppercase text-gray-500 dark:text-gray-400 font-semibold tracking-wider ${baseBg}`,
   headerCell: cva(
-    `px-3 py-3 border-b border-gray-100 dark:border-white/10 whitespace-nowrap group select-none relative text-xs uppercase text-gray-500 dark:text-gray-400 font-semibold tracking-wider ${baseBg}`,
+    `px-2 py-2 border-b border-gray-100 dark:border-white/10 whitespace-nowrap group select-none relative text-xs uppercase text-gray-500 dark:text-gray-400 font-semibold tracking-wider ${baseBg}`,
     {
       variants: {
         sortable: {

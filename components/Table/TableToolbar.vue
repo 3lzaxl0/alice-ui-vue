@@ -50,7 +50,7 @@ const mobileMenuOpen = ref(false)
       <div
         v-if="hasSelection"
         key="selection"
-        class="flex w-full items-center justify-between px-4 py-3 min-h-[60px]"
+        class="flex w-full items-center justify-between px-4 py-2"
       >
         <div class="text-sm font-bold text-primary-700 dark:text-primary-300">
           {{ selectedCount }} seleccionados
@@ -76,7 +76,7 @@ const mobileMenuOpen = ref(false)
       <div
         v-else
         key="normal"
-        class="flex w-full items-center justify-between px-4 py-3 min-h-[60px]"
+        class="flex w-full items-center justify-between px-4 py-1"
       >
         <div class="text-sm font-medium text-gray-500 dark:text-gray-400">
           {{ dataCount }} registros
@@ -102,7 +102,7 @@ const mobileMenuOpen = ref(false)
                 />
               </template>
               <template #default>
-                <div class="flex flex-col min-w-[200px] p-1 gap-1">
+                <div class="flex flex-col min-w-200 p-1 gap-1">
                   <!-- Injected custom actions in mobile -->
                   <div class="flex flex-col gap-1 px-2 py-1" @click="mobileMenuOpen = false">
                     <slot name="toolbar-actions" />

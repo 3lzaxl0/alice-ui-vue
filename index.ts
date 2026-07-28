@@ -61,6 +61,9 @@ export { default as AliceDataList, type DataListItem } from "./components/DataLi
 export { default as AliceNote } from "./components/Note/Note.vue";
 export { default as AliceDivider } from "./components/Divider/Divider.vue";
 export { default as AliceEmpty } from "./components/Empty/Empty.vue";
+export { default as AliceListBrowser } from "./components/ListBrowser/ListBrowser.vue";
+export { default as AliceColorSwatch } from "./components/ColorSwatch/ColorSwatch.vue";
+export { default as AliceChip } from "./components/Chip/Chip.vue";
 export { default as AliceIconInfo } from "./components/IconInfo/IconInfo.vue";
 export { default as AliceGrid } from "./components/Grid/Grid.vue";
 export { default as AliceGridItem } from "./components/Grid/GridItem.vue";
