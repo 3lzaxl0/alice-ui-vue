@@ -40,8 +40,8 @@ const props = withDefaults(defineProps<Props>(), {
   disabled: false,
   size: 'md',
   presets: () => [
-    '#3b82f6', '#10b981', '#f59e0b', '#f43f5e', '#6366f1', '#8b5cf6', '#475569',
-    '#93c5fd', '#4ade80', '#fcd34d', '#fecdd3', '#c7d2fe', '#ddd6fe', '#cbd5e1'
+    '#3b82f6', '#10b981', '#f59e0b', '#e11d48', '#ff8da1', '#8b5cf6', '#475569',
+    '#93c5fd', '#4ade80', '#fcd34d', '#fecaca', '#ffd6de', '#ddd6fe', '#cbd5e1'
   ]
 })
 

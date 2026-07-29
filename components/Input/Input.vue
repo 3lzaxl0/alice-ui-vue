@@ -35,6 +35,7 @@ interface Props {
   onlyIntegers?: boolean
   clearable?: boolean
   variant?: 'default' | 'success' | 'warning'
+  size?: 'sm' | 'md' | 'lg'
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -45,6 +46,7 @@ const props = withDefaults(defineProps<Props>(), {
   placeholder: '',
   error: false,
   inputmode: 'text',
+  size: 'md',
 })
 
 const emit = defineEmits<{
@@ -68,6 +70,7 @@ const isNumber = computed(() => props.type === 'number')
 
 const inputClass = computed(() => {
   return inputVariants({
+    size: props.size,
     variant: props.variant,
     error: !!props.error || !!props.errorMessage,
     hasIcon: !!props.icon,

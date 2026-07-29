@@ -1,9 +1,14 @@
 import { cva } from 'class-variance-authority'
 
 export const inputVariants = cva(
-  'w-full h-alice-input-height px-3 text-sm bg-white dark:bg-white/5 border text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 shadow-alice-input transition-all outline-none disabled:bg-gray-100 dark:disabled:bg-slate-900 disabled:text-gray-400 rounded-alice-md',
+  'w-full px-3 bg-white dark:bg-white/5 border text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 shadow-alice-input transition-all outline-none disabled:bg-gray-100 dark:disabled:bg-slate-900 disabled:text-gray-400 rounded-alice-md',
   {
     variants: {
+      size: {
+        sm: 'h-8 text-xs',
+        md: 'h-alice-input-height text-sm',
+        lg: 'h-12 text-base',
+      },
       variant: {
         default: 'border-gray-200 dark:border-white/10 focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500',
         success: 'border-success-500 dark:border-success-400 focus:ring-2 focus:ring-success-500/20 focus:border-success-500',
@@ -23,6 +28,7 @@ export const inputVariants = cva(
       },
     },
     defaultVariants: {
+      size: 'md',
       variant: 'default',
       error: false,
       hasIcon: false,

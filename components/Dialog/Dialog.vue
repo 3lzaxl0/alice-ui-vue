@@ -2,6 +2,7 @@
 import { computed, watch } from 'vue'
 import { X } from 'lucide-vue-next'
 import AliceButton from '../../components/Button/Button.vue'
+import AliceLoading from '../Loading/Loading.vue'
 import { useDialogStack } from '../../composables/useDialogStack'
 
 interface Props {
@@ -118,6 +119,7 @@ const headerFooterPadding = computed(() => {
               overflowVisible ? 'overflow-visible' : 'overflow-hidden'
             ]"
           >
+            <AliceLoading :active="loading" text="Actualizando..." />
             <!-- Header -->
             <div
               class="flex items-center justify-between border-b border-gray-100 dark:border-slate-700"
