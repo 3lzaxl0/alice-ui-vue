@@ -3,7 +3,6 @@ import { computed, type Component } from 'vue'
 import AliceInput from '../Input/Input.vue'
 import AliceButton from '../Button/Button.vue'
 import AliceText from '../Text/Text.vue'
-import AliceBadge from '../Badge/Badge.vue'
 import AliceDivider from '../Divider/Divider.vue'
 import AliceEmpty from '../Empty/Empty.vue'
 import { Search, Plus, Package } from 'lucide-vue-next'
@@ -37,6 +36,7 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
+  items: () => [],
   selectedId: null,
   width: 'md',
   searchQuery: '',

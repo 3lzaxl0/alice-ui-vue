@@ -60,7 +60,7 @@ function onItemClick(item: NavItem) {
 </script>
 
 <template>
-  <div class="w-full h-[480px]">
+  <div class="w-full h-120">
     <AliceSearchList
       :title="demoState.title || 'Navegación'"
       :search-placeholder="demoState.searchPlaceholder || 'Buscar ítem...'"

@@ -65,7 +65,7 @@ function onSelectSearch(result: SearchListOption) {
 </script>
 
 <template>
-  <div class="w-full h-[420px]">
+  <div class="w-full h-105">
     <AliceSearchList
       title="Componentes y Diseños"
       search-placeholder="Buscar componente..."

@@ -179,6 +179,11 @@ import { progressMeta } from "./components/Progress/Progress.meta";
 import { themeToggleMeta } from "./components/ThemeToggle/ThemeToggle.meta";
 import { colorPickerMeta } from "./components/ColorPicker/ColorPicker.meta";
 import { themeColorPickerMeta } from "./components/ThemeColorPicker/ThemeColorPicker.meta";
+import { chipMeta } from "./components/Chip/Chip.meta";
+import { colorSwatchMeta } from "./components/ColorSwatch/ColorSwatch.meta";
+import { listBrowserMeta } from "./components/ListBrowser/ListBrowser.meta";
+import { dialogMeta } from "./components/Dialog/Dialog.meta";
+import { drawerMeta } from "./components/Drawer/Drawer.meta";
 
 export { default as AliceCodeBlock } from "./components/CodeBlock/CodeBlock.vue";
 
@@ -243,5 +248,10 @@ export const ALICE_COMPONENT_METAS = [
   themeToggleMeta,
   colorPickerMeta,
   themeColorPickerMeta,
+  chipMeta,
+  colorSwatchMeta,
+  listBrowserMeta,
+  dialogMeta,
+  drawerMeta,
 ];
 

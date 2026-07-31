@@ -5,7 +5,7 @@ import { Check } from 'lucide-vue-next'
 
 <template>
   <AliceFlex direction="col" gap="lg" class="w-full">
-    
+
     <!-- Introducción -->
     <AliceCard radius="xl">
       <AliceFlex direction="col" gap="xs">
@@ -34,11 +34,11 @@ import { Check } from 'lucide-vue-next'
           <AliceFlex direction="col" gap="md">
             <AliceText variant="caption" color="muted">Diseñado para incrustarse y responder a la barra de menú colapsable.</AliceText>
             <AliceFlex gap="md" class="flex-wrap">
-              <div class="p-2 bg-gray-50 dark:bg-slate-900/30 rounded-xl border border-gray-100 dark:border-white/5 w-[200px]">
+              <div class="p-2 bg-gray-50 dark:bg-slate-900/30 rounded-xl border border-gray-100 dark:border-white/5 w-50">
                 <AliceText variant="caption" color="muted" class="mb-2 block">Menú Expandido</AliceText>
                 <AliceThemeColorPicker variant="sidebar" :expanded="true" />
               </div>
-              <div class="p-2 bg-gray-50 dark:bg-slate-900/30 rounded-xl border border-gray-100 dark:border-white/5 w-[60px] flex flex-col items-center">
+              <div class="p-2 bg-gray-50 dark:bg-slate-900/30 rounded-xl border border-gray-100 dark:border-white/5 w-15 flex flex-col items-center">
                 <AliceText variant="caption" color="muted" class="mb-2 block text-center">Colap.</AliceText>
                 <AliceThemeColorPicker variant="sidebar" :expanded="false" />
               </div>
@@ -60,7 +60,7 @@ import { Check } from 'lucide-vue-next'
           <AliceButton variant="primary" design="outline">Esquema Primario</AliceButton>
           <AliceButton variant="primary" design="ghost">Botón Fantasma</AliceButton>
           <AliceBadge variant="primary" label="Badge Primario" />
-          
+
           <div class="flex items-center gap-2 text-primary-600 dark:text-primary-400 font-semibold text-sm">
             <Check :size="16" />
             Texto de Acrópolis Primario
