@@ -84,9 +84,18 @@ export function useTableState<T>(
       columnWidths.value = { ...state.columnWidths }
     }
 
-    // Restore order
+    // Restore order while preserving newly added columns defined in code
     if (state.orderedColumnKeys && Array.isArray(state.orderedColumnKeys)) {
-      orderedColumnKeys.value = [...state.orderedColumnKeys]
+      const existingKeys = new Set(columns.value.map((c) => String(c.key)))
+      const restored = state.orderedColumnKeys.filter((k) => existingKeys.has(k))
+      const restoredSet = new Set(restored)
+      columns.value.forEach((c) => {
+        const k = String(c.key)
+        if (!restoredSet.has(k)) {
+          restored.push(k)
+        }
+      })
+      orderedColumnKeys.value = restored
     }
 
     // Restore hidden
@@ -113,7 +122,7 @@ export function useTableState<T>(
 
   // Save state to local storage (Current View)
   function saveState() {
-    if (!tableId.value) return
+    if (!tableId.value || !isReady.value) return
 
     const state: TableState = {
       columnWidths: columnWidths.value,
@@ -159,7 +168,7 @@ export function useTableState<T>(
   }
 
   function persistVariants() {
-    if (!tableId.value) return
+    if (!tableId.value || !isReady.value) return
     const variantsKey = `alice-table-variants-${tableId.value}`
     localStorage.setItem(variantsKey, JSON.stringify(userVariants.value))
   }
@@ -187,12 +196,16 @@ export function useTableState<T>(
     { deep: true },
   )
 
-  onMounted(() => {
-    if (tableId.value) {
-      loadState()
-      isReady.value = true
-    }
-  })
+  watch(
+    tableId,
+    (newId) => {
+      if (newId) {
+        loadState()
+        isReady.value = true
+      }
+    },
+    { immediate: true },
+  )
 
   // Method to apply a specific variant
   function applyVariant(variant: TableVariant) {

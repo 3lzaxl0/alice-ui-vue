@@ -119,7 +119,7 @@ function handleRoleChange(value: string | number) {
 
   <!-- Mobile Overlay -->
   <Transition name="alice-fade">
-    <div v-if="isMobileOpen" class="fixed inset-0 bg-black/60 z-1440 lg:hidden backdrop-blur-sm" @click="closeMobile">
+    <div v-if="isMobileOpen" class="fixed inset-0 bg-black/60 z-940 lg:hidden backdrop-blur-sm" @click="closeMobile">
     </div>
   </Transition>
 

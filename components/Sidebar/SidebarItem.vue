@@ -119,7 +119,7 @@ function handleFlyoutLeave() {
       :style="{
         top: `${flyoutTop}px`,
         left: `${flyoutLeft}px`,
-        zIndex: 9999,
+        zIndex: 50,
         width: 'max-content',
       }"
       @mouseenter="handleFlyoutEnter"
