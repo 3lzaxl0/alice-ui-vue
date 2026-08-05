@@ -1,4 +1,4 @@
-import { ref, watch, onMounted, computed, type Ref } from 'vue'
+import { ref, watch, computed, type Ref } from 'vue'
 import type { TableVariant, TableState, Column } from '../../../types'
 
 export function useTableState<T>(
