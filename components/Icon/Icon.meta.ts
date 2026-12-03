@@ -8,12 +8,15 @@ export const iconMeta: ComponentDoc = {
   props: [
     { name: 'icon', type: 'Component', default: 'undefined', description: 'El componente de icono de Lucide a renderizar.' },
     { name: 'variant', type: 'primary | success | warning | error | info | neutral | ghost', default: 'neutral', description: 'Variante de color semántico del icono y su fondo.' },
+    { name: 'design', type: 'soft | filled', default: 'soft', description: 'Estilo visual del contenedor: soft (fondo suave con icono de color) o filled (fondo sólido de color con icono blanco).' },
     { name: 'size', type: 'xs | sm | md | lg | xl', default: 'md', description: 'Tamaño del contenedor e icono.' },
     { name: 'radius', type: 'none | sm | md | lg | xl | 2xl | full', default: 'xl', description: 'Radio de borde del fondo del icono.' },
     { name: 'iconSize', type: 'number', default: 'undefined', description: 'Permite forzar un tamaño de icono en píxeles personalizado (omitiendo la escala por defecto).' },
+    { name: 'strokeWidth', type: 'number', default: '2', description: 'Grosor del trazo (stroke-width) del icono SVG.' },
   ],
   demoOptions: [
     { key: 'variant', label: 'Variant', type: 'select', options: ['primary', 'success', 'warning', 'error', 'info', 'neutral', 'ghost'], value: 'neutral' },
+    { key: 'design', label: 'Design', type: 'select', options: ['soft', 'filled'], value: 'soft' },
     { key: 'size', label: 'Size', type: 'select', options: ['xs', 'sm', 'md', 'lg', 'xl'], value: 'md' },
     { key: 'radius', label: 'Radius', type: 'select', options: ['none', 'sm', 'md', 'lg', 'xl', '2xl', 'full'], value: 'xl' },
   ],
@@ -21,6 +24,7 @@ export const iconMeta: ComponentDoc = {
     const attrs: string[] = []
     attrs.push('    :icon="Calendar"')
     if (opts.variant && opts.variant !== 'neutral') attrs.push(`    variant="${opts.variant}"`)
+    if (opts.design && opts.design !== 'soft') attrs.push(`    design="${opts.design}"`)
     if (opts.size && opts.size !== 'md') attrs.push(`    size="${opts.size}"`)
     if (opts.radius && opts.radius !== 'xl') attrs.push(`    radius="${opts.radius}"`)
 
@@ -46,6 +50,13 @@ import { Calendar } from 'lucide-vue-next'
         { label: 'Info (Información)', props: { icon: Calendar, variant: 'info' } },
         { label: 'Neutral (Por Defecto)', props: { icon: Calendar, variant: 'neutral' } },
         { label: 'Ghost (Transparente)', props: { icon: Calendar, variant: 'ghost' } },
+      ],
+    },
+    {
+      title: 'Estilos de Presentación (design)',
+      items: [
+        { label: 'Soft (Por defecto)', props: { icon: Calendar, variant: 'success', design: 'soft' } },
+        { label: 'Filled (Fondo sólido + ícono blanco)', props: { icon: Calendar, variant: 'success', design: 'filled' } },
       ],
     },
     {

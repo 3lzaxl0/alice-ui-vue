@@ -1,9 +1,7 @@
 <script setup lang="ts" generic="T">
-import { ArrowUp, ArrowDown, Filter } from 'lucide-vue-next'
+import { computed } from 'vue'
 import AliceCheckbox from '../../components/Checkbox/Checkbox.vue'
-import AliceButton from '../../components/Button/Button.vue'
-import AlicePopover from '../../components/Popover/Popover.vue'
-import TableFilter from './TableFilter.vue'
+import TableHeaderCell from './TableHeaderCell.vue'
 import { tableVariants } from './Table.variants'
 import type { Column, FilterValue } from '../../types'
 
@@ -40,6 +38,93 @@ const emit = defineEmits<{
   (e: 'drag-end', event: DragEvent): void
 }>()
 
+type HeaderTopItem<Row> =
+  | {
+      kind: 'single'
+      key: string
+      col: Column<Row>
+    }
+  | {
+      kind: 'group'
+      key: string
+      group: string
+      cols: Column<Row>[]
+      frozen: boolean
+      frozenRight: boolean
+    }
+
+const hasGroups = computed(() => props.visibleColumns.some((c) => !!c.group?.trim()))
+
+const topRowItems = computed<HeaderTopItem<T>[]>(() => {
+  if (!hasGroups.value) return []
+
+  const items: HeaderTopItem<T>[] = []
+
+  for (let i = 0; i < props.visibleColumns.length; i++) {
+    const col = props.visibleColumns[i]
+    if (!col) continue
+
+    const groupLabel = col.group?.trim()
+    if (!groupLabel) {
+      items.push({
+        kind: 'single',
+        key: `single-${String(col.key)}`,
+        col,
+      })
+      continue
+    }
+
+    const prev = items[items.length - 1]
+    if (
+      prev &&
+      prev.kind === 'group' &&
+      prev.group === groupLabel &&
+      prev.frozen === !!col.frozen &&
+      prev.frozenRight === !!col.frozenRight
+    ) {
+      prev.cols.push(col)
+    } else {
+      items.push({
+        kind: 'group',
+        key: `group-${i}-${groupLabel}`,
+        group: groupLabel,
+        cols: [col],
+        frozen: !!col.frozen,
+        frozenRight: !!col.frozenRight,
+      })
+    }
+  }
+
+  return items
+})
+
+const subRowColumns = computed<Column<T>[]>(() => {
+  if (!hasGroups.value) return []
+  return props.visibleColumns.filter((c) => !!c.group?.trim())
+})
+
+const groupBoundaryKeys = computed<Set<string>>(() => {
+  const set = new Set<string>()
+  for (const item of topRowItems.value) {
+    if (item.kind === 'single') {
+      set.add(String(item.col.key))
+    } else {
+      const lastCol = item.cols[item.cols.length - 1]
+      if (lastCol) set.add(String(lastCol.key))
+    }
+  }
+  return set
+})
+
+function getGroupLeftOffset(cols: Column<T>[]): string | undefined {
+  const first = cols[0]
+  return first ? props.stickyOffsets[String(first.key)] : undefined
+}
+
+function getGroupRightOffset(cols: Column<T>[]): string | undefined {
+  const last = cols[cols.length - 1]
+  return last ? props.stickyRightOffsets[String(last.key)] : undefined
+}
 
 function getOptionsForColumn(col: Column<T>) {
   if (col.filterOptions && col.filterOptions.length > 0) {
@@ -72,88 +157,137 @@ function getOptionsForColumn(col: Column<T>) {
 
 <template>
   <thead :class="tableVariants.header">
-    <transition-group name="alice-columns" tag="tr">
-      <!-- Selection Header -->
-      <th v-if="selectionType !== 'none'" key="selection-header" :class="tableVariants.selectionCell"
-        class="bg-gray-50 dark:bg-slate-950">
-        <AliceCheckbox v-if="selectionType === 'multiple'" :model-value="isAllSelected" :indeterminate="isIndeterminate"
-          @update:model-value="emit('toggle-select-all', $event)" />
-      </th>
+    <!-- Two-row Grouped Header Mode -->
+    <template v-if="hasGroups">
+      <tr>
+        <th
+          v-if="selectionType !== 'none'"
+          :rowspan="2"
+          :class="tableVariants.selectionCell"
+          class="bg-gray-50 dark:bg-slate-950"
+        >
+          <AliceCheckbox
+            v-if="selectionType === 'multiple'"
+            :model-value="isAllSelected"
+            :indeterminate="isIndeterminate"
+            @update:model-value="emit('toggle-select-all', $event)"
+          />
+        </th>
 
-      <th v-for="col in visibleColumns" :key="String(col.key)" :class="tableVariants.headerCell({
-        sortable: col.sortable !== false,
-        frozen: !!col.frozen,
-        frozenRight: !!col.frozenRight,
-        dragging: draggingColumnKey === String(col.key),
-        divided: showDividers,
-      })
-        " :style="{
-          width: columnWidths[String(col.key)] || col.width,
-          minWidth: col.minWidth,
-          maxWidth: col.maxWidth,
-          left: col.frozen ? stickyOffsets[String(col.key)] : undefined,
-          right: col.frozenRight ? stickyRightOffsets[String(col.key)] : undefined,
-          overflow: 'hidden',
-        }" :draggable="openFilterColumn !== String(col.key)" 
-        :data-col-key="String(col.key)"
-        @dragstart="emit('drag-start', $event, String(col.key))"
-        @dragend="emit('drag-end', $event)"
-        @click="col.sortable !== false && emit('sort', String(col.key))">
-        <div class="flex items-center gap-2">
+        <template v-for="item in topRowItems" :key="item.key">
+          <TableHeaderCell
+            v-if="item.kind === 'single'"
+            :col="item.col"
+            :rowspan="2"
+            :options="getOptionsForColumn(item.col)"
+            :current-sort-column="currentSortColumn"
+            :current-sort-direction="currentSortDirection"
+            :active-filters="activeFilters"
+            :open-filter-column="openFilterColumn"
+            :column-widths="columnWidths"
+            :sticky-offsets="stickyOffsets"
+            :sticky-right-offsets="stickyRightOffsets"
+            :dragging-column-key="draggingColumnKey"
+            :divided="showDividers || groupBoundaryKeys.has(String(item.col.key))"
+            @sort="emit('sort', $event)"
+            @filter-toggle="emit('filter-toggle', $event)"
+            @filter-apply="(key, val) => emit('filter-apply', key, val)"
+            @filter-clear="emit('filter-clear', $event)"
+            @filter-close="emit('filter-close')"
+            @resize-start="(ev, key) => emit('resize-start', ev, key)"
+            @drag-start="(ev, key) => emit('drag-start', ev, key)"
+            @drag-end="emit('drag-end', $event)"
+          />
 
-          <!-- Filter Button -->
-            <AlicePopover v-if="col.filterable !== false" :model-value="openFilterColumn === String(col.key)"
-              @update:model-value="(val: boolean) => !val && emit('filter-close')" 
-              teleport placement="bottom-right" :offset="8"
-              content-class="cursor-default alice-table-filter-popover">
-              <template #trigger>
-                <div class="relative">
-                  <AliceButton variant="primary" design="ghost-subtle" size="icon-sm"
-                    @click.stop="emit('filter-toggle', String(col.key))"
-                    class="hover:bg-gray-200 dark:hover:bg-slate-600 transition-all duration-200">
-                    <Filter :size="14" :fill="activeFilters[String(col.key)] ? 'currentColor' : 'none'"
-                      :class="activeFilters[String(col.key)] ? 'text-primary-600 dark:text-primary-400' : ''" />
-                  </AliceButton>
-
-                  <!-- Indicator Dot -->
-                  <div v-if="activeFilters[String(col.key)]"
-                    class="absolute top-0.5 right-0.5 w-1.5 h-1.5 bg-primary-500 rounded-full ring-2 ring-white dark:ring-slate-900 pointer-events-none" />
-                </div>
-              </template>
-
-              <TableFilter :id="`filter-${String(col.key)}`" :name="`filter-${String(col.key)}`"
-                :type="col.type || 'text'" :options="getOptionsForColumn(col)"
-                :model-value="activeFilters[String(col.key)] || { value: null }" @update:model-value="
-                  (val: FilterValue) => emit('filter-apply', String(col.key), val)
-                " @close="emit('filter-close')" />
-            </AlicePopover>
-
-          <!-- Header Title -->
-          <span class="font-bold" :class="[
-            col.align === 'right' ? 'ml-auto' : '',
-            col.align === 'center' ? 'mx-auto' : '',
-          ]">
-            {{ col.header }}
-          </span>
-
-          <!-- Sort Indicators -->
-          <div v-if="col.sortable !== false" class="flex flex-col text-gray-400">
-            <ArrowUp v-if="currentSortColumn === String(col.key) && currentSortDirection === 'asc'" :size="14"
-              class="text-primary-600" />
-            <ArrowDown v-else-if="currentSortColumn === String(col.key) && currentSortDirection === 'desc'" :size="14"
-              class="text-primary-600" />
-            <div v-else class="h-3.5 w-3.5 relative opacity-0 group-hover:opacity-50">
-              <ArrowUp :size="14" class="absolute inset-0" />
+          <th
+            v-else
+            :colspan="item.cols.length"
+            :class="
+              tableVariants.groupHeaderCell({
+                frozen: item.frozen,
+                frozenRight: item.frozenRight,
+              })
+            "
+            :style="{
+              left: item.frozen ? getGroupLeftOffset(item.cols) : undefined,
+              right: item.frozenRight ? getGroupRightOffset(item.cols) : undefined,
+              overflow: 'hidden',
+            }"
+            :title="item.group"
+          >
+            <div class="truncate px-1">
+              {{ item.group }}
             </div>
-          </div>
+          </th>
+        </template>
+      </tr>
 
-        </div>
+      <tr v-if="subRowColumns.length > 0">
+        <TableHeaderCell
+          v-for="col in subRowColumns"
+          :key="String(col.key)"
+          :col="col"
+          :options="getOptionsForColumn(col)"
+          :current-sort-column="currentSortColumn"
+          :current-sort-direction="currentSortDirection"
+          :active-filters="activeFilters"
+          :open-filter-column="openFilterColumn"
+          :column-widths="columnWidths"
+          :sticky-offsets="stickyOffsets"
+          :sticky-right-offsets="stickyRightOffsets"
+          :dragging-column-key="draggingColumnKey"
+          :divided="showDividers || groupBoundaryKeys.has(String(col.key))"
+          @sort="emit('sort', $event)"
+          @filter-toggle="emit('filter-toggle', $event)"
+          @filter-apply="(key, val) => emit('filter-apply', key, val)"
+          @filter-clear="emit('filter-clear', $event)"
+          @filter-close="emit('filter-close')"
+          @resize-start="(ev, key) => emit('resize-start', ev, key)"
+          @drag-start="(ev, key) => emit('drag-start', ev, key)"
+          @drag-end="emit('drag-end', $event)"
+        />
+      </tr>
+    </template>
 
-        <!-- Resize Handle -->
-        <div
-          class="absolute right-0 top-0 h-full w-1.5 cursor-col-resize hover:bg-primary-400 opacity-0 hover:opacity-100 active:opacity-100 active:bg-primary-600 transition-colors z-30"
-          @click.stop @mousedown.stop.prevent="emit('resize-start', $event, String(col.key))"></div>
+    <!-- Standard Single-row Header Mode -->
+    <transition-group v-else name="alice-columns" tag="tr">
+      <th
+        v-if="selectionType !== 'none'"
+        key="selection-header"
+        :class="tableVariants.selectionCell"
+        class="bg-gray-50 dark:bg-slate-950"
+      >
+        <AliceCheckbox
+          v-if="selectionType === 'multiple'"
+          :model-value="isAllSelected"
+          :indeterminate="isIndeterminate"
+          @update:model-value="emit('toggle-select-all', $event)"
+        />
       </th>
+
+      <TableHeaderCell
+        v-for="col in visibleColumns"
+        :key="String(col.key)"
+        :col="col"
+        :options="getOptionsForColumn(col)"
+        :current-sort-column="currentSortColumn"
+        :current-sort-direction="currentSortDirection"
+        :active-filters="activeFilters"
+        :open-filter-column="openFilterColumn"
+        :column-widths="columnWidths"
+        :sticky-offsets="stickyOffsets"
+        :sticky-right-offsets="stickyRightOffsets"
+        :dragging-column-key="draggingColumnKey"
+        :divided="showDividers"
+        @sort="emit('sort', $event)"
+        @filter-toggle="emit('filter-toggle', $event)"
+        @filter-apply="(key, val) => emit('filter-apply', key, val)"
+        @filter-clear="emit('filter-clear', $event)"
+        @filter-close="emit('filter-close')"
+        @resize-start="(ev, key) => emit('resize-start', ev, key)"
+        @drag-start="(ev, key) => emit('drag-start', ev, key)"
+        @drag-end="emit('drag-end', $event)"
+      />
     </transition-group>
   </thead>
 </template>

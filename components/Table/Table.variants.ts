@@ -8,6 +8,21 @@ const groupHoverClasses = 'group-hover:bg-primary-50 dark:group-hover:bg-slate-8
 
 export const tableVariants = {
   header: `sticky top-0 z-50 text-xs uppercase text-gray-500 dark:text-gray-400 font-semibold tracking-wider ${baseBg}`,
+  groupHeaderCell: cva(
+    'px-2 py-1.5 border-b border-r border-gray-200/80 dark:border-slate-700/80 last:border-r-0 whitespace-nowrap select-none text-[11px] uppercase text-slate-600 dark:text-slate-300 font-bold tracking-wider text-center bg-slate-50 dark:bg-slate-900',
+    {
+      variants: {
+        frozen: {
+          true: 'sticky z-50',
+          false: '',
+        },
+        frozenRight: {
+          true: 'sticky z-50',
+          false: '',
+        },
+      },
+    },
+  ),
   headerCell: cva(
     `px-2 py-2 border-b border-gray-100 dark:border-white/10 whitespace-nowrap group select-none relative text-xs uppercase text-gray-500 dark:text-gray-400 font-semibold tracking-wider ${baseBg}`,
     {

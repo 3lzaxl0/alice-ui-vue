@@ -31,6 +31,8 @@ const props = withDefaults(
     loading?: boolean
     /** Whether to show a divider at the bottom (except for the last item) */
     divider?: boolean
+    /** Whether to truncate title/subtitle to a single line */
+    truncate?: boolean
   }>(),
   {
     title: '',
@@ -38,7 +40,8 @@ const props = withDefaults(
     variant: 'default',
     interactive: false,
     loading: false,
-    divider: false
+    divider: false,
+    truncate: true,
   }
 )
 </script>
@@ -49,7 +52,7 @@ const props = withDefaults(
   >
     <AliceLoading :active="loading" :blur="false" :transparent="true" text="" />
 
-    <div class="flex items-center gap-4 min-w-0">
+    <div class="flex gap-4 min-w-0" :class="truncate ? 'items-center' : 'items-start'">
       <!-- Icon Container -->
       <div 
         v-if="icon || $slots.icon"
@@ -62,11 +65,20 @@ const props = withDefaults(
 
       <!-- Text Content -->
       <div class="min-w-0 flex flex-col justify-center">
-        <AliceText tag="p" weight="bold" class="truncate leading-tight">
+        <AliceText
+          tag="p"
+          weight="bold"
+          :class="truncate ? 'truncate leading-tight' : 'whitespace-normal wrap-break-word leading-snug'"
+        >
           <slot name="title">{{ title }}</slot>
         </AliceText>
         <div class="flex items-center gap-2 mt-0.5">
-          <AliceText v-if="subtitle || $slots.subtitle" tag="span" variant="label" class="text-[10px]! truncate">
+          <AliceText
+            v-if="subtitle || $slots.subtitle"
+            tag="span"
+            variant="label"
+            :class="['text-[10px]!', truncate ? 'truncate' : 'whitespace-normal wrap-break-word']"
+          >
             <slot name="subtitle">{{ subtitle }}</slot>
           </AliceText>
           <AliceBadge

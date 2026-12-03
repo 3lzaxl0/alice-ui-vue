@@ -27,6 +27,8 @@ export interface TableVariant {
 
 export interface Column<T> {
   header: string
+  /** Optional parent group header label. Adjacent visible columns sharing the same group are merged under a top header row. */
+  group?: string
   key: keyof T | string
   width?: string
   minWidth?: string

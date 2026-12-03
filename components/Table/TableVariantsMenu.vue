@@ -84,7 +84,15 @@ const handleSaveVariant = () => {
               :model-value="!hiddenColumns.has(String(col.key))"
               @update:model-value="emit('toggle-column', String(col.key), $event)"
             />
-            <span class="text-sm text-gray-600 dark:text-gray-300">{{ col.header }}</span>
+            <div class="flex flex-col min-w-0">
+              <span
+                v-if="col.group"
+                class="text-[10px] font-semibold uppercase tracking-wider text-gray-400 dark:text-slate-500 truncate leading-tight"
+              >
+                {{ col.group }}
+              </span>
+              <span class="text-sm text-gray-600 dark:text-gray-300 truncate">{{ col.header }}</span>
+            </div>
           </div>
         </div>
       </div>

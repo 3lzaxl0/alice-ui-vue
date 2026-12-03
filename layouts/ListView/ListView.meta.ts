@@ -12,6 +12,9 @@ export const listViewMeta: ComponentDoc = {
     { name: 'selectionType', type: 'none | single | multiple', default: 'none', description: 'Modalidad de selección de registros en la tabla.' },
     { name: 'selected', type: 'T[]', default: '[]', description: 'Elementos seleccionados. Soporta v-model:selected.' },
     { name: 'tableMode', type: 'auto | fixed', default: 'auto', description: 'Modalidad de altura de la tabla: auto (calculada adaptativa) o fixed (ajustada al contenido).' },
+    { name: 'showDividers', type: 'boolean', default: 'false', description: 'Muestra bordes divisorios verticales entre las columnas de la tabla.' },
+    { name: 'groupBy', type: 'keyof T | string', default: 'undefined', description: 'Propiedad del registro por la cual agrupar filas en secciones dentro de la tabla.' },
+    { name: 'collapsibleGroups', type: 'boolean', default: 'true', description: 'Permite colapsar o expandir los grupos de filas.' },
   ],
   demoOptions: [
     { key: 'tableId', label: 'ID de Tabla', type: 'text', value: 'list-view-demo' },

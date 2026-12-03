@@ -2,10 +2,10 @@ import type { ComponentDoc } from '../../types'
 
 export const tableMeta: ComponentDoc = {
   name: 'AliceTable',
-  description: 'Una tabla premium de alto rendimiento con soporte para scroll virtual, ordenamiento, filtrado avanzado por tipo de dato, redimensionamiento y reordenamiento de columnas (drag-and-drop nativo), selección simple/múltiple por arrastre, persistencia de estados/variantes de usuario, agregación en pie de página y exportación nativa a Excel.',
+  description: 'Una tabla premium de alto rendimiento con soporte para cabeceras agrupadas (grouped headers), scroll virtual, ordenamiento, filtrado avanzado por tipo de dato, redimensionamiento y reordenamiento de columnas (drag-and-drop nativo), selección simple/múltiple por arrastre, persistencia de estados/variantes de usuario, agregación en pie de página y exportación nativa a Excel.',
   category: 'Visualización',
   props: [
-    { name: 'columns', type: 'Column<T>[]', default: '[]', description: 'Definición de las columnas de la tabla.' },
+    { name: 'columns', type: 'Column<T>[]', default: '[]', description: 'Definición de las columnas de la tabla (incluye soporte para agrupación superior mediante la propiedad opcional `group`).' },
     { name: 'data', type: 'T[]', default: '[]', description: 'Arreglo de objetos con los datos a renderizar.' },
     { name: 'loading', type: 'boolean', default: 'false', description: 'Muestra un indicador de carga y bloquea la interacción.' },
     { name: 'mode', type: '"auto" | "fixed"', default: '"fixed"', description: 'auto = ocupa el alto completo del contenedor, fixed = adapta su altura al contenido o filas visibles.' },
@@ -21,7 +21,9 @@ export const tableMeta: ComponentDoc = {
     { name: 'hideVariants', type: 'boolean', default: 'false', description: 'Oculta el menú superior de gestión de variantes y personalización de columnas.' },
     { name: 'hideShadow', type: 'boolean', default: 'false', description: 'Oculta la sombra exterior del contenedor de la tabla.' },
     { name: 'showDividers', type: 'boolean', default: 'false', description: 'Muestra bordes divisorios verticales entre las columnas.' },
-    { name: 'visibleRows', type: 'number', default: 'undefined', description: 'Fija el número de filas visibles estableciendo un alto estricto en el viewport.' }
+    { name: 'visibleRows', type: 'number', default: 'undefined', description: 'Fija el número de filas visibles estableciendo un alto estricto en el viewport.' },
+    { name: 'groupBy', type: 'keyof T | string', default: 'undefined', description: 'Propiedad del registro por la cual agrupar filas bajo encabezados de sección a ancho completo (100% compatible con scroll virtual y Excel).' },
+    { name: 'collapsibleGroups', type: 'boolean', default: 'true', description: 'Permite colapsar o expandir los grupos de filas al hacer clic sobre su encabezado de sección.' }
   ],
   demoOptions: [
     { key: 'loading', label: 'Cargando', type: 'boolean', value: false },

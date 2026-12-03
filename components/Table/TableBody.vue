@@ -1,7 +1,8 @@
 <script setup lang="ts" generic="T">
-import { Loader2 } from 'lucide-vue-next'
+import { ChevronRight, Loader2 } from 'lucide-vue-next'
 import TableRow from './TableRow.vue'
 import type { Column } from '../../types'
+import type { TableRenderRow } from './composables/useTableGroups'
 
 defineOptions({
   name: 'AliceTableBody',
@@ -11,8 +12,8 @@ defineProps<{
   loading: boolean
   processedData: T[]
   isVirtual: boolean
-  virtualData: T[]
-  displayedData: T[]
+  virtualData: TableRenderRow<T>[]
+  renderRows: TableRenderRow<T>[]
   visibleColumns: Column<T>[]
   selectionType: 'none' | 'single' | 'multiple'
   selectedSet: Set<unknown>
@@ -25,16 +26,17 @@ defineProps<{
     paddingTop: number
     paddingBottom: number
   }
-  getGlobalIndex: (index: number) => number
   getItemKey: (item: T) => unknown
   draggingColumnKey: string | null
   showDividers: boolean
+  collapsibleGroups: boolean
 }>()
 
 const emit = defineEmits<{
   (e: 'toggle-selection', item: T): void
   (e: 'selection-drag-start', item: T): void
   (e: 'selection-drag-hover', item: T): void
+  (e: 'toggle-group', groupValue: string): void
 }>()
 </script>
 
@@ -75,33 +77,73 @@ const emit = defineEmits<{
       ></td>
     </tr>
 
-    <!-- Rows Rendering -->
+    <!-- Rows & Group Headers Rendering -->
     <template v-if="!loading && processedData.length > 0">
-      <TableRow
-        v-for="(item, index) in isVirtual ? virtualData : displayedData"
-        :key="String(getItemKey(item as any))"
-        :item="item"
-        :index="index"
-        :global-index="getGlobalIndex(index)"
-        :visible-columns="visibleColumns"
-        :selection-type="selectionType"
-        :is-selected="selectedSet.has(getItemKey(item))"
-        :striped="striped"
-        :row-height="rowHeight"
-        :sticky-offsets="stickyOffsets"
-        :sticky-right-offsets="stickyRightOffsets"
-        :column-widths="columnWidths"
-        :dragging-column-key="draggingColumnKey"
-        :show-dividers="showDividers"
-        @toggle-selection="emit('toggle-selection', $event)"
-        @selection-drag-start="emit('selection-drag-start', $event)"
-        @selection-drag-hover="emit('selection-drag-hover', $event)"
+      <template
+        v-for="(entry, index) in isVirtual ? virtualData : renderRows"
+        :key="
+          entry.kind === 'group-header'
+            ? entry.key
+            : String(getItemKey(entry.item as any))
+        "
       >
-        <!-- Forward all slots to TableRow -->
-        <template v-for="(_, name) in $slots" #[name]="slotProps">
-          <slot :name="name" v-bind="slotProps" />
-        </template>
-      </TableRow>
+        <tr
+          v-if="entry.kind === 'group-header'"
+          :style="{ height: rowHeight + 'px' }"
+          class="bg-slate-100/90 dark:bg-slate-800/80 transition-colors select-none"
+          :class="
+            collapsibleGroups
+              ? 'cursor-pointer hover:bg-slate-200/70 dark:hover:bg-slate-800'
+              : ''
+          "
+          @click="collapsibleGroups && emit('toggle-group', entry.groupValue)"
+        >
+          <td
+            :colspan="visibleColumns.length + (selectionType !== 'none' ? 1 : 0)"
+            class="p-0 border-b border-gray-200 dark:border-slate-700"
+            :style="{ height: rowHeight + 'px' }"
+          >
+            <div class="sticky left-0 w-fit flex items-center gap-2 px-3 h-full">
+              <ChevronRight
+                v-if="collapsibleGroups"
+                :size="15"
+                class="text-primary-600 dark:text-primary-400 transition-transform duration-200 shrink-0"
+                :class="entry.collapsed ? '' : 'rotate-90'"
+              />
+              <span
+                class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200"
+              >
+                {{ entry.groupValue || 'Sin grupo' }}
+              </span>
+            </div>
+          </td>
+        </tr>
+
+        <TableRow
+          v-else
+          :item="entry.item"
+          :index="index"
+          :global-index="entry.dataIndex"
+          :visible-columns="visibleColumns"
+          :selection-type="selectionType"
+          :is-selected="selectedSet.has(getItemKey(entry.item))"
+          :striped="striped"
+          :row-height="rowHeight"
+          :sticky-offsets="stickyOffsets"
+          :sticky-right-offsets="stickyRightOffsets"
+          :column-widths="columnWidths"
+          :dragging-column-key="draggingColumnKey"
+          :show-dividers="showDividers"
+          @toggle-selection="emit('toggle-selection', $event)"
+          @selection-drag-start="emit('selection-drag-start', $event)"
+          @selection-drag-hover="emit('selection-drag-hover', $event)"
+        >
+          <!-- Forward all slots to TableRow -->
+          <template v-for="(_, name) in $slots" #[name]="slotProps">
+            <slot :name="name" v-bind="slotProps" />
+          </template>
+        </TableRow>
+      </template>
     </template>
 
     <!-- Virtual Scroll: Bottom Spacer -->

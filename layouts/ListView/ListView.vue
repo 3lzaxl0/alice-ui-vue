@@ -23,12 +23,20 @@ withDefaults(
     selected?: T[]
     /** Si la tabla debe calcular su propia altura (auto) o usar altura de contenido (fixed) */
     tableMode?: 'auto' | 'fixed'
+    /** Muestra bordes divisorios verticales entre las columnas */
+    showDividers?: boolean
+    /** Propiedad de los registros por la cual agrupar filas bajo encabezados de sección */
+    groupBy?: string
+    /** Permite colapsar/expandir las secciones agrupadas por fila */
+    collapsibleGroups?: boolean
   }>(),
   {
     loading: false,
     selectionType: 'none',
     selected: () => [] as T[],
     tableMode: 'auto',
+    showDividers: false,
+    collapsibleGroups: true,
   }
 )
 
@@ -63,11 +71,14 @@ function handleFilter() {
       :mode="tableMode"
       :selection-type="selectionType"
       :selected="selected"
+      :show-dividers="showDividers"
+      :group-by="groupBy"
+      :collapsible-groups="collapsibleGroups"
       @update:selected="emit('update:selected', $event)"
     >
       <!-- Reenvío de slots específicos de AliceTable para acciones -->
-      <template #toolbar-actions>
-        <slot name="table-actions" />
+      <template #toolbar-actions="slotProps">
+        <slot name="table-actions" v-bind="slotProps" />
       </template>
 
       <template #selection-actions>

@@ -13,6 +13,7 @@ import { useTableColumns } from './composables/useTableColumns'
 import { useTableData } from './composables/useTableData'
 import { useSelection } from './composables/useSelection'
 import { useTableState } from './composables/useTableState'
+import { useTableGroups } from './composables/useTableGroups'
 import { useVirtualScroll } from './composables/useVirtualScroll'
 import { useTableExport } from './composables/useTableExport'
 import { useAliceToast } from '../../index'
@@ -45,6 +46,8 @@ interface Props<T> {
   hideShadow?: boolean
   showDividers?: boolean
   visibleRows?: number
+  groupBy?: string
+  collapsibleGroups?: boolean
 }
 
 const props = withDefaults(defineProps<Props<T>>(), {
@@ -60,6 +63,7 @@ const props = withDefaults(defineProps<Props<T>>(), {
   hideVariants: false,
   hideShadow: false,
   showDividers: false,
+  collapsibleGroups: true,
 })
 
 defineOptions({
@@ -187,9 +191,16 @@ const {
   toRef(props, 'columns'),
 )
 
+// 4.5 Row Grouping
+const { renderRows, toggleGroup } = useTableGroups(
+  displayedData as unknown as import('vue').Ref<T[]>,
+  toRef(props, 'groupBy'),
+  toRef(props, 'collapsibleGroups'),
+)
+
 // 5. Virtual Scroll
 const { scrollViewport, virtualState, virtualData, isVirtual, handleScroll } = useVirtualScroll(
-  processedData,
+  renderRows,
   toRef(props, 'mode'),
   toRef(props, 'pagination'),
   toRef(props, 'rowHeight'),
@@ -203,6 +214,7 @@ const { exportToExcel } = useTableExport(
   displayedData, // We export only what is currently filtered & sorted visually
   visibleColumns, // We export only the columns visible to the user and in their current order
   toRef(props, 'tableId'),
+  toRef(props, 'groupBy'),
 )
 
 const isExporting = ref(false)
@@ -391,17 +403,6 @@ function toggleFullscreen() {
   }
 }
 
-// Global Index Helper for Stripe calculation
-const getGlobalIndex = (localIndex: number) => {
-  if (props.pagination) {
-    return (currentPage.value - 1) * props.itemsPerPage + localIndex
-  }
-  if (isVirtual.value) {
-    return virtualState.value.startIndex + localIndex
-  }
-  return localIndex
-}
-
 // Save Variant Helper
 const handleSaveVariant = (name: string) => {
   saveVariant(name)
@@ -472,8 +473,8 @@ defineExpose({
         <template #selection-actions>
           <slot name="selection-actions" :selected="Array.from(selectedSet)" />
         </template>
-        <template #toolbar-actions>
-          <slot name="toolbar-actions" />
+        <template #toolbar-actions="slotProps">
+          <slot name="toolbar-actions" v-bind="slotProps" />
         </template>
       </TableToolbar>
 
@@ -519,6 +520,19 @@ defineExpose({
           @dragover.prevent="onGlobalDragOver"
           @drop.prevent="onGlobalDrop"
         >
+          <colgroup>
+            <col v-if="selectionType !== 'none'" style="width: 48px; min-width: 48px" />
+            <col
+              v-for="col in visibleColumns"
+              :key="`col-${String(col.key)}`"
+              :style="{
+                width: columnWidths[String(col.key)] || col.width,
+                minWidth: col.minWidth,
+                maxWidth: col.maxWidth,
+              }"
+            />
+          </colgroup>
+
           <TableHeader
             :data="data"
             :visible-columns="visibleColumns as Column<T>[]"
@@ -550,7 +564,7 @@ defineExpose({
             :processed-data="processedData as any"
             :is-virtual="isVirtual"
             :virtual-data="virtualData as any"
-            :displayed-data="displayedData as any"
+            :render-rows="renderRows as any"
             :visible-columns="visibleColumns as any"
             :selection-type="selectionType"
             :selected-set="selectedSet as any"
@@ -560,13 +574,14 @@ defineExpose({
             :sticky-right-offsets="stickyRightOffsets"
             :column-widths="columnWidths"
             :virtual-state="virtualState"
-            :get-global-index="getGlobalIndex"
             :get-item-key="getItemKey"
             :dragging-column-key="draggingColumnKey"
             :show-dividers="showDividers"
+            :collapsible-groups="collapsibleGroups"
             @toggle-selection="toggleSelection as any"
             @selection-drag-start="handleSelectionDragStart"
             @selection-drag-hover="handleSelectionDragHover"
+            @toggle-group="toggleGroup"
           >
             <!-- Forward all slots to TableBody -->
             <template v-for="(_, name) in $slots" #[name]="slotProps">

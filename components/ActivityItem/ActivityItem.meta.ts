@@ -15,7 +15,8 @@ export const activityItemMeta: ComponentDoc = {
     { name: 'variant', type: '"success" | "error" | "info" | "warning" | "default"', default: '"default"', description: 'Variante visual para el contenedor del icono y el monto.' },
     { name: 'interactive', type: 'boolean', default: 'false', description: 'Si es verdadero, añade efectos hover/active y cursor pointer.' },
     { name: 'loading', type: 'boolean', default: 'false', description: 'Estado de carga (opacidad y deshabilitación de clicks).' },
-    { name: 'divider', type: 'boolean', default: 'false', description: 'Muestra un borde divisor en la parte inferior.' }
+    { name: 'divider', type: 'boolean', default: 'false', description: 'Muestra un borde divisor en la parte inferior.' },
+    { name: 'truncate', type: 'boolean', default: 'true', description: 'Trunca el título y subtítulo a una sola línea; en false permite múltiples líneas.' }
   ],
   demoOptions: [
     { key: 'title', label: 'Title', type: 'text', value: 'Pago de Factura' },

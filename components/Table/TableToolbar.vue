@@ -85,7 +85,7 @@ const mobileMenuOpen = ref(false)
         <div class="flex items-center gap-1 sm:gap-2">
           <!-- Custom Actions (e.g. "Nuevo Registro") on Desktop -->
           <div class="hidden sm:flex items-center gap-2">
-            <slot name="toolbar-actions" />
+            <slot name="toolbar-actions" :is-mobile="false" />
           </div>
 
           <!-- Divider (Desktop only, if toolbar-actions has content) -->
@@ -93,7 +93,7 @@ const mobileMenuOpen = ref(false)
 
           <!-- Mobile Custom Actions Overflow -->
           <div v-if="$slots['toolbar-actions']" class="sm:hidden flex items-center">
-            <AlicePopover v-model="mobileMenuOpen" placement="bottom-right">
+            <AlicePopover v-model="mobileMenuOpen" placement="bottom-right" teleport>
               <template #trigger>
                 <AliceButton
                   variant="primary" design="ghost-subtle"
@@ -102,10 +102,10 @@ const mobileMenuOpen = ref(false)
                 />
               </template>
               <template #default>
-                <div class="flex flex-col min-w-200 p-1 gap-1">
+                <div class="flex flex-col min-w-44 max-w-[calc(100vw-2rem)] p-1.5 gap-1">
                   <!-- Injected custom actions in mobile -->
-                  <div class="flex flex-col gap-1 px-2 py-1" @click="mobileMenuOpen = false">
-                    <slot name="toolbar-actions" />
+                  <div class="flex flex-col gap-1.5 px-1.5 py-1" @click="mobileMenuOpen = false">
+                    <slot name="toolbar-actions" :is-mobile="true" />
                   </div>
                 </div>
               </template>

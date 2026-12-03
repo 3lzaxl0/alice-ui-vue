@@ -10,20 +10,25 @@ type IconVariantProps = VariantProps<typeof iconVariants>
 interface Props {
   icon: Component
   variant?: IconVariantProps['variant']
+  design?: IconVariantProps['design']
   size?: IconVariantProps['size']
   radius?: IconVariantProps['radius']
   iconSize?: number
+  strokeWidth?: number
 }
 
 const props = withDefaults(defineProps<Props>(), {
   variant: 'neutral',
+  design: 'soft',
   size: 'md',
   radius: undefined, // Uses size-based default if undefined
+  strokeWidth: 2,
 })
 
 const computedClass = computed(() => {
   return iconVariants({
     variant: props.variant,
+    design: props.design,
     size: props.size,
     radius: props.radius,
   })
@@ -44,6 +49,6 @@ const computedIconSize = computed(() => {
 
 <template>
   <div :class="computedClass">
-    <component :is="icon" :size="computedIconSize" stroke-width="2" />
+    <component :is="icon" :size="computedIconSize" :stroke-width="strokeWidth" />
   </div>
 </template>
