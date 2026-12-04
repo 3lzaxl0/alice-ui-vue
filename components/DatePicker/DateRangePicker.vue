@@ -21,6 +21,8 @@ interface Props {
   required?: boolean
   placement?: 'bottom-left' | 'bottom-right' | 'bottom-center' | 'top-left' | 'top-right' | 'top-center'
   mobileFullscreen?: boolean
+  maxDate?: string | null
+  minDate?: string | null
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -126,7 +128,12 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside))
       </template>
 
       <template #default>
-        <AliceCalendarRange :model-value="modelValue" @update:model-value="selectRange" />
+        <AliceCalendarRange
+          :model-value="modelValue"
+          :max-date="maxDate"
+          :min-date="minDate"
+          @update:model-value="selectRange"
+        />
       </template>
     </AlicePopover>
   </div>

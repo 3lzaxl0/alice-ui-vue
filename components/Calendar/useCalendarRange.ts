@@ -3,13 +3,44 @@ import { ref, computed, watch } from 'vue'
 export function useCalendarRange(
   props: {
     modelValue: [string, string] | null // [YYYY-MM-DD, YYYY-MM-DD]
+    maxDate?: string | null // YYYY-MM-DD or 'today'
+    minDate?: string | null // YYYY-MM-DD or 'today'
   },
   emit: {
     (e: 'update:modelValue', value: [string, string] | null): void
   },
 ) {
+  function getTodayStr(): string {
+    const today = new Date()
+    const y = today.getFullYear()
+    const m = String(today.getMonth() + 1).padStart(2, '0')
+    const d = String(today.getDate()).padStart(2, '0')
+    return `${y}-${m}-${d}`
+  }
+
+  function resolveBound(bound?: string | null): string | null {
+    if (!bound) return null
+    if (bound === 'today') return getTodayStr()
+    return bound
+  }
+
+  const resolvedMaxDate = computed(() => resolveBound(props.maxDate))
+  const resolvedMinDate = computed(() => resolveBound(props.minDate))
+
+  function getInitialViewDate(): Date {
+    const max = resolvedMaxDate.value
+    if (max && isValidDate(max)) {
+      const parts = max.split('-').map(Number)
+      const year = parts[0] ?? new Date().getFullYear()
+      const month = parts[1] ?? new Date().getMonth() + 1
+      // Show previous month on the left and maxDate's month on the right
+      return new Date(year, month - 2, 1, 12, 0, 0)
+    }
+    return new Date()
+  }
+
   // viewDate drives the left calendar. Right calendar is viewDate + 1 month.
-  const viewDate = ref(new Date())
+  const viewDate = ref(getInitialViewDate())
 
   const startDate = ref<string | null>(null)
   const endDate = ref<string | null>(null)
@@ -122,21 +153,45 @@ export function useCalendarRange(
     return generateMonthDays(viewDate.value.getFullYear(), viewDate.value.getMonth() + 1)
   })
 
+  const isDateDisabled = (dateStr: string) => {
+    const max = resolvedMaxDate.value
+    if (max && dateStr > max) return true
+    const min = resolvedMinDate.value
+    if (min && dateStr < min) return true
+    return false
+  }
+
+  const canGoNextMonth = computed(() => {
+    const max = resolvedMaxDate.value
+    if (!max || !isValidDate(max)) return true
+    const parts = max.split('-').map(Number)
+    const maxYear = parts[0] ?? 9999
+    const maxMonth = (parts[1] ?? 12) - 1
+    const rightDate = new Date(viewDate.value.getFullYear(), viewDate.value.getMonth() + 1, 1)
+    return (
+      rightDate.getFullYear() < maxYear ||
+      (rightDate.getFullYear() === maxYear && rightDate.getMonth() < maxMonth)
+    )
+  })
+
   const prevMonth = () => {
     viewDate.value = new Date(viewDate.value.getFullYear(), viewDate.value.getMonth() - 1, 1)
   }
 
   const nextMonth = () => {
+    if (!canGoNextMonth.value) return
     viewDate.value = new Date(viewDate.value.getFullYear(), viewDate.value.getMonth() + 1, 1)
   }
 
   const handleDayEnter = (dateStr: string) => {
+    if (isDateDisabled(dateStr)) return
     if (selectingPhase.value === 'end') {
       hoverDate.value = dateStr
     }
   }
 
   const selectDate = (dateStr: string) => {
+    if (isDateDisabled(dateStr)) return
     if (selectingPhase.value === 'start') {
       startDate.value = dateStr
       endDate.value = null
@@ -214,9 +269,11 @@ export function useCalendarRange(
     rightCalendarDays,
     prevMonth,
     nextMonth,
+    canGoNextMonth,
     selectDate,
     handleDayEnter,
     isToday,
+    isDateDisabled,
     isSelected,
     isBetween,
     isRangeStart,

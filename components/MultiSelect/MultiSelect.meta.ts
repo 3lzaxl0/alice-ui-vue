@@ -2,7 +2,7 @@ import type { ComponentDoc } from '../../types'
 
 export const multiSelectMeta: ComponentDoc = {
   name: 'AliceMultiSelect',
-  description: 'Un selector múltiple avanzado y altamente interactivo. Permite filtrar opciones en tiempo real con búsqueda difusa (fuzzy match), selección masiva (Seleccionar Todos), borrado rápido de elementos, y un diseño adaptativo premium con estados de error y ayuda.',
+  description: 'Un selector múltiple avanzado y altamente interactivo con scroll virtual integrado para miles de opciones. Permite filtrar en tiempo real con búsqueda difusa pre-indexada (fuzzy match), selección masiva O(1) (Seleccionar Todos fijo en cabecera), borrado rápido de elementos y diseño adaptativo fluido incluso en dispositivos de bajo rendimiento.',
   category: 'Entradas',
   props: [
     { name: 'id', type: 'string', default: 'undefined', description: 'Identificador único del componente, requerido para accesibilidad.' },

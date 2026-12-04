@@ -65,3 +65,95 @@ Este archivo registra mejoras, nuevas props y correcciones realizadas en los com
   ```
 - **Pendiente para documentación / pruebas en librería**:
   - Agregar demo con texto multilínea (`truncate: false`) en `ActivityItemShowcase.vue` y `ActivityItemSandbox.vue`.
+
+---
+
+## 4. `AliceMultiSelect` y `fuzzy.ts` — Virtual Scroll, Selección $O(1)$ y Búsqueda Pre-indexada para Grandes Volúmenes (1,600+ ítems)
+
+- **Archivos modificados**:
+  - `utils/fuzzy.ts` (nuevas funciones `prepareFuzzyTokens` y `scoreFuzzyPrepared`)
+  - `components/MultiSelect/useMultiSelect.ts`
+  - `components/MultiSelect/MultiSelect.vue`
+  - `components/MultiSelect/MultiSelect.meta.ts`
+- **Problema detectado**:
+  - Con catálogos grandes (ej. `1,613` colaboradores), abrir el desplegable, desplazarse o escribir en el buscador generaba caída severa de FPS incluso en equipos de gama alta debido a:
+    1. Montaje simultáneo de los `1,613` nodos `<div role="option">` + `1,613` instancias de `AliceCheckbox` sin virtualización.
+    2. Listener global `window.addEventListener('scroll', updateDropdownPosition, true)` en fase de captura que interceptaba el propio scroll interno del listado, ejecutando `getBoundingClientRect()` (reflow síncrono) y reasignando `dropdownStyle` en cada frame de scroll (provocando el re-render completo de las `1,613` filas).
+    3. Complejidad $O(N \cdot M)$ por evaluar `modelValue.includes(option.value)` 3 veces por fila y `options.find(...)` / `.filter(...)` en etiquetas y tooltips (hasta ~7.8 millones de comparaciones al seleccionar todos).
+    4. Envoltura `reactive()` profunda sobre el arreglo completo de opciones y re-ejecución de `.toLowerCase()`, `.split(/\s+/)` y asignaciones de arreglos `indices[]` en cada pulsación de tecla.
+- **Descripción de las mejoras**:
+  - **Virtual Scroll nativo (inspirado en `useVirtualScroll` de `AliceTable`)**: Altura fija por opción (`MULTI_SELECT_ITEM_HEIGHT = 38px`), cálculo reactivo de `paddingTop` / `paddingBottom` con `VIRTUAL_BUFFER = 6`, `shallowRef` para el corte visible (`~18–20` nodos en el DOM sin importar si hay `1,600` o `50,000` opciones), listener `@scroll.passive` regulado con `requestAnimationFrame` y `ResizeObserver`.
+  - **Navegación por teclado $O(1)$ compatible con Virtual Scroll**: `scrollActiveIntoView` calcula matemáticamente la posición (`activeIndex * 38px`) sin consultar el DOM con `querySelectorAll`, permitiendo recorrer o saltar entre miles de ítems al instante con `ArrowUp` / `ArrowDown`, `Space` y `Enter`.
+  - **Cabecera fija para "Seleccionar Todos"**: Se movió fuera del contenedor con scroll virtual para permanecer siempre visible al desplazarse, con soporte inteligente de filtrado (selecciona/deselecciona las coincidencias filtradas conservando selecciones previas fuera del filtro, o conmuta todo el catálogo en un paso cuando no hay búsqueda activa).
+  - **Estructuras `Set` y `Map` en $O(1)$**:
+    - `selectedSet` (`Set<string | number>`) reemplaza `modelValue.includes(...)` por `selectedSet.has(option.value)` en $O(1)$.
+    - `labelByValue` (`Map<string | number, string>`) indexado sobre `allOptions` resuelve `selectedDisplay` en $O(1)$ y corrige el bug donde la etiqueta desaparecía al escribir un filtro que ocultaba el primer ítem seleccionado.
+    - `fullSelectionLabel` limita el tooltip nativo a `15` nombres y muestra `"N elementos seleccionados"` en $O(1)$ para selecciones masivas.
+  - **Aislamiento del listener de scroll global**: `handleWindowScroll` ignora eventos cuyo `target` pertenece a `listboxRef` y usa `{ capture: true, passive: true }`, eliminando por completo los reflows y re-renders durante el scroll interno del menú.
+  - **Motor Fuzzy de cero asignaciones y pre-indexado**:
+    - `MultiSelect.vue` pre-calcula una sola vez `opt.label.toLowerCase()` cuando cambia `props.options` y almacena `filteredOptions` en `shallowRef`.
+    - `prepareFuzzyTokens` tokeniza la consulta una sola vez por búsqueda y `scoreFuzzyPrepared` aplica un *fast-path* con `String.prototype.indexOf` nativo para subcadenas contiguas (DNI, apellidos, códigos) con fallback de subsecuencia sin crear arreglos `indices[]`.
+- **Pendiente para documentación / pruebas en librería**:
+  - Agregar ejemplo de estrés con `2,000+` opciones en `MultiSelectShowcase.vue` / `MultiSelectSandbox.vue`.
+  - Añadir pruebas unitarias para `prepareFuzzyTokens`, `scoreFuzzyPrepared`, navegación por teclado virtualizada y selección masiva parcial con filtro activo.
+
+---
+
+## 5. `AliceImagePreview` — Barra Inferior Adaptativa al Tema, Alternador de Fondo Claro/Oscuro y Modo Firma (`variant="signature"`)
+
+- **Archivos modificados**:
+  - `components/ImagePreview/ImagePreview.vue`
+  - `components/ImagePreview/ImagePreview.meta.ts`
+  - `components/ImagePreview/ImagePreviewSandbox.vue`
+  - `components/ImagePreview/ImagePreviewShowcase.vue`
+- **Problema detectado**:
+  1. El lienzo (`bg-slate-950`) y la barra de herramientas inferior (`bg-slate-900/90`, `border-slate-800`) estaban fijados con colores oscuros sin variantes para modo claro, rompiendo la consistencia visual con el encabezado claro de `AliceDialog` cuando la aplicación estaba en tema claro.
+  2. Las imágenes PNG con fondo transparente y trazos oscuros (como firmas digitales en tinta negra) se perdían por completo sobre el fondo oscuro fijo sin opción de cambiar el fondo de contraste.
+- **Descripción de las mejoras**:
+  - **Barra de controles adaptativa al tema (`light` / `dark`)**: La barra inferior, separadores, insignia de porcentaje de zoom y botones de acción (`variant="ghost" design="ghost"`) ahora responden automáticamente al tema activo (`bg-white/95 border-gray-200` en modo claro y `dark:bg-slate-900/95 dark:border-slate-800` en modo oscuro).
+  - **Botón alternador de fondo del lienzo (`Sun` / `Moon` + atajo `B`) y nueva prop `canvasBg`**:
+    - Se agregó `canvasBg?: 'auto' | 'light' | 'dark'` (por defecto `'auto'`, que sincroniza el fondo inicial del lienzo con `useTheme().isDark`).
+    - Se incorporó un botón directo en la barra de controles (y atajo de teclado `B`) para alternar en vivo el fondo del área de visualización entre **Claro** (retícula técnica de puntos sutiles sobre `bg-slate-100`) y **Oscuro** (`bg-slate-950`), facilitando inspeccionar PNGs transparentes claros u oscuros en cualquier momento.
+  - **Modo especializado para firmas digitales (`variant="signature"`)**:
+    - Se agregó `variant?: 'default' | 'signature'` (por defecto `'default'`).
+    - Cuando `variant="signature"`, el visor inicia siempre con **lienzo claro** (incluso si el sistema está en modo oscuro) para asegurar legibilidad inmediata de trazos negros, enmarca el trazo dentro de una tarjeta tipo **hoja de firma** con realce de contraste (`contrast-125`) y línea guía punteada inferior (*"Trazo de firma digital"*), y al **descargar** compone automáticamente el trazo sobre un fondo blanco sólido con margen para que el archivo PNG descargado también sea legible en visores externos oscuros.
+  - **Ajuste real al 100% para fotos verticales y pan al rotar**:
+    - Se asignó altura definida (`h-[70vh]` en modo normal / `h-full` en pantalla completa) al contenedor del diálogo y `flex-1 min-h-0` al lienzo, resolviendo el recorte de imágenes verticales al 100% provocado por `height: 100%` sobre `max-height` indefinido. Ahora al **100%** siempre se visualiza la imagen completa sin recortes, tanto en formato vertical como horizontal y en pantalla completa.
+    - Se habilitó el cursor de arrastre (*hand* / pan) también cuando la imagen está rotada `90°` o `270°` (`zoom > 1 || rotation % 180 !== 0`).
+- **Ejemplo de uso**:
+  ```vue
+  <AliceImagePreview
+    v-model:show="previewFirmaVisible"
+    :src="previewFirmaSrc"
+    :title="previewFirmaTitle"
+    variant="signature"
+    download-name="firma-colaborador"
+  />
+  ```
+- **Pendiente para documentación / pruebas en librería**:
+  - Agregar tarjeta demostrativa con un PNG de firma transparente (`variant="signature"`) en `ImagePreviewShowcase.vue`.
+  - Verificar atajo `B` y descarga compuesta en PNG sobre distintos navegadores.
+
+---
+
+## 6. `AliceDateRangePicker` y `AliceCalendarRange` — Nuevas props `maxDate` y `minDate`
+
+- **Archivos modificados**:
+  - `components/Calendar/useCalendarRange.ts`
+  - `components/Calendar/CalendarRange.vue`
+  - `components/DatePicker/DateRangePicker.vue`
+  - `components/DatePicker/DateRangePicker.meta.ts`
+- **Descripción**:
+  - Se agregaron las props opcionales `maxDate?: string | null` y `minDate?: string | null` (aceptan `'YYYY-MM-DD'` o la palabra clave `'today'`, manteniendo consistencia con `AliceDatePicker` / `AliceCalendar`).
+  - Los días fuera de los límites se renderizan deshabilitados (`opacity-25 pointer-events-none grayscale cursor-not-allowed`) y bloquean tanto el clic como el resaltado de rango al pasar el puntero.
+  - Cuando se especifica `maxDate` sin rango previo seleccionado, el calendario dual posiciona automáticamente el mes anterior a la izquierda y el mes del tope (`maxDate`) a la derecha, además de deshabilitar la flecha de mes siguiente al alcanzar el mes límite.
+- **Ejemplo de uso**:
+  ```vue
+  <AliceDateRangePicker
+    id="fecha-notificacion"
+    v-model="filters.fechaNotificacion"
+    label="Fecha de Notificación"
+    max-date="today"
+    required
+  />
+  ```

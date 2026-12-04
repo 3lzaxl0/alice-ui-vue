@@ -36,6 +36,7 @@ const shortcuts = [
   { key: '+  /  -', action: 'Zoom in / out' },
   { key: 'R', action: 'Rotar 90° derecha' },
   { key: 'Shift+R', action: 'Rotar 90° izquierda' },
+  { key: 'B', action: 'Alternar fondo claro / oscuro' },
   { key: 'F', action: 'Pantalla completa' },
   { key: 'D', action: 'Descargar imagen' },
   { key: '0', action: 'Restablecer vista' },

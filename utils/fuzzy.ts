@@ -99,3 +99,94 @@ export function smartFuzzyMatch(query: string, target: string): FuzzyMatchResult
 
   return { score: totalScore, indices: allIndices }
 }
+
+/**
+ * Tokenizes and lowercases a search query once so it can be reused across
+ * thousands of candidate strings without repeating string splits per item.
+ */
+export function prepareFuzzyTokens(query: string): string[] {
+  const trimmed = query.trim().toLowerCase()
+  if (!trimmed) return []
+  return trimmed.split(/\s+/).filter(Boolean)
+}
+
+function isWordBoundary(lowerTarget: string, index: number): boolean {
+  if (index === 0) return true
+  const prev = lowerTarget.charCodeAt(index - 1)
+  // space (32), '-' (45), '_' (95)
+  return prev === 32 || prev === 45 || prev === 95
+}
+
+/**
+ * Zero-allocation fuzzy scorer optimized for large lists (1,000+ items) and
+ * low-end devices. Uses a native `indexOf` substring fast-path before falling
+ * back to subsequence matching, and avoids allocating `indices[]` arrays.
+ *
+ * @param lowerTokens - Pre-lowercased query tokens from `prepareFuzzyTokens`.
+ * @param lowerTarget - Pre-lowercased target string.
+ * @returns Numeric relevance score, or `null` if any token fails to match.
+ */
+export function scoreFuzzyPrepared(lowerTokens: readonly string[], lowerTarget: string): number | null {
+  const tokenCount = lowerTokens.length
+  if (tokenCount === 0) return 0
+
+  const tLen = lowerTarget.length
+  let totalScore = tokenCount * 100
+
+  for (let ti = 0; ti < tokenCount; ti++) {
+    const token = lowerTokens[ti]!
+    const qLen = token.length
+    if (qLen > tLen) return null
+
+    // Fast-path: contiguous substring match via native C++ indexOf
+    const subIdx = lowerTarget.indexOf(token)
+    if (subIdx !== -1) {
+      let tokenScore = qLen * 10 + (qLen - 1) * 30
+      if (isWordBoundary(lowerTarget, subIdx)) {
+        tokenScore += 50
+      }
+      // Prefer matches closer to the start (e.g. DNI prefix or first surname)
+      tokenScore -= Math.min(subIdx, 40)
+      totalScore += tokenScore
+      continue
+    }
+
+    // Fallback: character-by-character subsequence match (zero array allocations)
+    let tIdx = 0
+    let lastIdx = -1
+    let firstIdx = -1
+    let tokenScore = 0
+
+    for (let qi = 0; qi < qLen; qi++) {
+      const qCode = token.charCodeAt(qi)
+      let found = false
+
+      while (tIdx < tLen) {
+        if (lowerTarget.charCodeAt(tIdx) === qCode) {
+          if (firstIdx === -1) firstIdx = tIdx
+          let bonus = 10
+          if (lastIdx !== -1 && tIdx === lastIdx + 1) bonus += 30
+          if (isWordBoundary(lowerTarget, tIdx)) bonus += 50
+
+          tokenScore += bonus
+          lastIdx = tIdx
+          tIdx++
+          found = true
+          break
+        }
+        tIdx++
+      }
+
+      if (!found) return null
+    }
+
+    if (firstIdx !== -1 && lastIdx !== -1) {
+      const spread = lastIdx - firstIdx
+      tokenScore -= spread - qLen
+    }
+
+    totalScore += tokenScore
+  }
+
+  return totalScore
+}

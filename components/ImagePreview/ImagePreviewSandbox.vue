@@ -22,7 +22,7 @@ watch(localShow, (newVal) => {
   <AliceContainer padding="lg" border-style="dashed">
     <AliceFlex direction="col" align="center" justify="center" gap="sm" class="h-48 w-full">
       <AliceText variant="caption" color="muted" class="text-center">
-        Haz clic para abrir el visor. Usa rueda del ratón, teclas (+/-), (R), (F) y (D).
+        Haz clic para abrir el visor. Usa rueda del ratón, teclas (+/-), (R), (B), (F) y (D).
       </AliceText>
       <AliceButton variant="primary" @click="localShow = true">
         Abrir Visor de Imagen
@@ -34,6 +34,8 @@ watch(localShow, (newVal) => {
       :src="demoState.src"
       :title="demoState.title"
       :download-name="demoState.downloadName"
+      :canvas-bg="demoState.canvasBg"
+      :variant="demoState.variant"
     />
   </AliceContainer>
 </template>

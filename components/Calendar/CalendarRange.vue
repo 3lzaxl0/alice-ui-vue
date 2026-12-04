@@ -8,6 +8,8 @@ defineOptions({
 
 const props = defineProps<{
   modelValue: [string, string] | null // [YYYY-MM-DD, YYYY-MM-DD]
+  maxDate?: string | null // YYYY-MM-DD or 'today'
+  minDate?: string | null // YYYY-MM-DD or 'today'
 }>()
 
 const emit = defineEmits<{
@@ -22,9 +24,11 @@ const {
   rightCalendarDays,
   prevMonth,
   nextMonth,
+  canGoNextMonth,
   selectDate,
   handleDayEnter,
   isToday,
+  isDateDisabled,
   isSelected,
   isBetween,
   isRangeStart,
@@ -86,6 +90,7 @@ const {
           <button
             type="button"
             role="gridcell"
+            :disabled="!dayObj.isCurrentMonth || isDateDisabled(dayObj.dateStr)"
             @click.stop="dayObj.isCurrentMonth && selectDate(dayObj.dateStr)"
             tabindex="-1"
             class="h-8 w-8 text-xs rounded-full flex items-center justify-center transition-all z-10 border border-transparent"
@@ -95,11 +100,14 @@ const {
                 : 'text-gray-700 dark:text-gray-200 cursor-pointer',
               dayObj.isCurrentMonth && isSelected(dayObj.dateStr)
                 ? 'bg-primary-600 text-white font-bold shadow-md hover:bg-primary-700 ring-2 ring-primary-500/20'
-                : dayObj.isCurrentMonth
+                : dayObj.isCurrentMonth && !isDateDisabled(dayObj.dateStr)
                   ? 'hover:border-primary-500/30'
                   : '',
               dayObj.isCurrentMonth && isToday(dayObj.dateStr) && !isSelected(dayObj.dateStr)
                 ? 'ring-1 ring-primary-500 text-primary-600 font-bold'
+                : '',
+              dayObj.isCurrentMonth && isDateDisabled(dayObj.dateStr)
+                ? 'opacity-25 pointer-events-none grayscale cursor-not-allowed'
                 : '',
             ]"
           >
@@ -118,8 +126,14 @@ const {
         </span>
         <button
           type="button"
+          :disabled="!canGoNextMonth"
           @click.stop="nextMonth"
-          class="p-1 hover:bg-gray-100 dark:hover:bg-slate-700 rounded-lg text-gray-500 transition-all cursor-pointer active:scale-95"
+          class="p-1 rounded-lg text-gray-500 transition-all"
+          :class="
+            canGoNextMonth
+              ? 'hover:bg-gray-100 dark:hover:bg-slate-700 cursor-pointer active:scale-95'
+              : 'opacity-25 cursor-not-allowed'
+          "
         >
           <ChevronRight :size="18" />
         </button>
@@ -160,6 +174,7 @@ const {
           <button
             type="button"
             role="gridcell"
+            :disabled="!dayObj.isCurrentMonth || isDateDisabled(dayObj.dateStr)"
             @click.stop="dayObj.isCurrentMonth && selectDate(dayObj.dateStr)"
             tabindex="-1"
             class="h-8 w-8 text-xs rounded-full flex items-center justify-center transition-all z-10 border border-transparent"
@@ -169,11 +184,14 @@ const {
                 : 'text-gray-700 dark:text-gray-200 cursor-pointer',
               dayObj.isCurrentMonth && isSelected(dayObj.dateStr)
                 ? 'bg-primary-600 text-white font-bold shadow-md hover:bg-primary-700 ring-2 ring-primary-500/20'
-                : dayObj.isCurrentMonth
+                : dayObj.isCurrentMonth && !isDateDisabled(dayObj.dateStr)
                   ? 'hover:border-primary-500/30'
                   : '',
               dayObj.isCurrentMonth && isToday(dayObj.dateStr) && !isSelected(dayObj.dateStr)
                 ? 'ring-1 ring-primary-500 text-primary-600 font-bold'
+                : '',
+              dayObj.isCurrentMonth && isDateDisabled(dayObj.dateStr)
+                ? 'opacity-25 pointer-events-none grayscale cursor-not-allowed'
                 : '',
             ]"
           >

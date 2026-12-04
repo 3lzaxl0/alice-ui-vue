@@ -12,6 +12,8 @@ export const dateRangePickerMeta: ComponentDoc = {
     { name: 'error', type: 'boolean', default: 'false', description: 'Estado de error visual de validación.' },
     { name: 'displayFormat', type: 'string', default: '"DD/MM/YYYY"', description: 'Formato visual de renderizado de las fechas.' },
     { name: 'required', type: 'boolean', default: 'false', description: 'Marca el campo como requerido en validaciones de formulario.' },
+    { name: 'maxDate', type: 'string | null', default: 'undefined', description: 'Fecha máxima seleccionable en formato YYYY-MM-DD o la palabra clave "today".' },
+    { name: 'minDate', type: 'string | null', default: 'undefined', description: 'Fecha mínima seleccionable en formato YYYY-MM-DD o la palabra clave "today".' },
   ],
   demoOptions: [
     { key: 'label', label: 'Label', type: 'text', value: 'Rango de Estadía' },
