@@ -8,7 +8,7 @@ defineProps<{ demoState: Record<string, unknown> }>()
   <AliceButton
     v-bind="demoState"
     :icon="demoState.hasIcon ? CircleCheckBig : undefined"
-    :icon-size="Number(demoState.iconSize || 20)"
+    :icon-size="demoState.iconSize ? Number(demoState.iconSize) : undefined"
   >
     <template v-if="demoState.size !== 'icon' && demoState.size !== 'icon-sm'">
       {{ demoState.slotContent ?? 'Confirmar Acción' }}

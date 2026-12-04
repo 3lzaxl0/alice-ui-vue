@@ -36,8 +36,16 @@ const props = withDefaults(defineProps<Props>(), {
   loading: false,
   disabled: false,
   type: "button",
-  iconSize: 20,
+  iconSize: undefined,
   loadingAnimateIcon: false,
+});
+
+const resolvedIconSize = computed(() => {
+  if (props.iconSize !== undefined) return props.iconSize;
+  if (props.size === "sm" || props.size === "icon-sm") return 16;
+  if (props.size === "md") return 18;
+  if (props.size === "xl") return 22;
+  return 20;
 });
 
 const computedClass = computed(() => {
@@ -50,7 +58,7 @@ const computedClass = computed(() => {
       // Fallback for deprecated rounded prop if radius is not set
       rounded: props.radius === undefined ? props.rounded : undefined,
     }),
-    props.expanded ? "w-full h-full" : "",
+    props.expanded ? "w-full" : "",
   ];
 });
 </script>
@@ -62,7 +70,7 @@ const computedClass = computed(() => {
       v-if="loading && !loadingAnimateIcon"
       class="absolute inset-0 flex items-center justify-center"
     >
-      <Loader2 class="animate-spin" :size="20" />
+      <Loader2 class="animate-spin" :size="resolvedIconSize" />
     </div>
 
     <!-- Content (Inner scaling for Zen Browser effect) -->
@@ -73,7 +81,7 @@ const computedClass = computed(() => {
       <component
         :is="icon"
         v-if="icon"
-        :size="iconSize"
+        :size="resolvedIconSize"
         class="shrink-0"
         :class="{ 'animate-spin': loading && loadingAnimateIcon }"
       />

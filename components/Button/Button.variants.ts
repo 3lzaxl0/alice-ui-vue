@@ -19,9 +19,10 @@ export const buttonVariants = cva(
         "ghost-subtle": "",
       },
       size: {
-        sm: "px-3 py-1.5 text-xs",
-        md: "px-6 py-3 text-base",
-        lg: "px-8 py-4 text-lg",
+        sm: "h-8 px-3 text-xs",
+        md: "h-alice-input-height px-5 text-sm",
+        lg: "h-12 px-6 py-3 text-base",
+        xl: "h-14 px-8 py-4 text-lg",
         icon: "p-1.5 w-8 h-8",
         "icon-sm": "p-1 w-6 h-6",
       },

@@ -147,7 +147,7 @@ Este archivo registra mejoras, nuevas props y correcciones realizadas en los com
   - Se agregaron las props opcionales `maxDate?: string | null` y `minDate?: string | null` (aceptan `'YYYY-MM-DD'` o la palabra clave `'today'`, manteniendo consistencia con `AliceDatePicker` / `AliceCalendar`).
   - Los días fuera de los límites se renderizan deshabilitados (`opacity-25 pointer-events-none grayscale cursor-not-allowed`) y bloquean tanto el clic como el resaltado de rango al pasar el puntero.
   - Cuando se especifica `maxDate` sin rango previo seleccionado, el calendario dual posiciona automáticamente el mes anterior a la izquierda y el mes del tope (`maxDate`) a la derecha, además de deshabilitar la flecha de mes siguiente al alcanzar el mes límite.
-- **Ejemplo de uso**:
+  - **Ejemplo de uso**:
   ```vue
   <AliceDateRangePicker
     id="fecha-notificacion"
@@ -157,3 +157,45 @@ Este archivo registra mejoras, nuevas props y correcciones realizadas en los com
     required
   />
   ```
+
+---
+
+## 7. `AliceThemeToggle` — Corrección de etiqueta/ícono activo en variantes `sidebar`, `button` y `minimal`
+
+- **Archivos modificados**:
+  - `components/ThemeToggle/ThemeToggle.vue`
+  - `components/ThemeToggle/ThemeToggle.meta.ts`
+- **Problema detectado**:
+  1. En las variantes `sidebar`, `button` y `minimal`, la etiqueta `currentLabel` y el ícono renderizado estaban invertidos para los modos claro y oscuro (en tema claro mostraba `"Modo Oscuro"` + ícono `Moon`, y en tema oscuro mostraba `"Modo Claro"` + ícono `Sun`), mientras que en `"Modo Sistema"` sí mostraba el estado actual (`Monitor`), generando ambigüedad respecto a las variantes `switch` y `segmented`.
+  2. La variante `minimal` (documentada como botón circular de solo ícono) renderizaba texto cuando no se pasaba explícitamente `icon-only`.
+  3. El contraste de texto en modo claro (`text-gray-400` sobre fondo blanco en `button` y `sidebar`) era demasiado tenue frente a `AliceSidebarItem`.
+- **Descripción de las mejoras**:
+  - **Consistencia de estado activo en todas las variantes**: `sidebar`, `button` y `minimal` ahora muestran siempre el tema **actualmente activo** y su color semántico (`Modo Claro` + `Sun` ámbar, `Modo Oscuro` + `Moon` índigo, `Modo Sistema` + `Monitor` azul), alineándose con `switch` y `segmented`.
+  - **Tooltip descriptivo (`tooltipLabel`)**: El atributo `title` y `aria-label` indica tanto el modo actual como el siguiente estado al hacer clic (ej. `"Modo Claro (cambiar a Modo Oscuro)"`).
+  - **Variante `minimal` puramente icónica**: `showLabel` oculta automáticamente la etiqueta en `variant="minimal"` además de `iconOnly`, manteniendo su forma circular compacta en los tamaños `sm`, `md` y `lg`.
+  - **Contraste mejorado**: Se ajustaron los colores base en `sidebar`, `button` y `minimal` (`text-gray-600`/`text-gray-700` en claro y `dark:text-gray-400`/`dark:text-gray-200` en oscuro) para igualar la legibilidad de `AliceSidebarItem`.
+- **Pendiente para documentación / pruebas en librería**:
+  - Añadir pruebas unitarias de ciclo de estados (`light` → `dark` → `system` → `light` y binario `allowSystem=false`) para las 5 variantes de `AliceThemeToggle`.
+
+---
+
+## 8. `AliceButton` — Alineación de altura `md` con `AliceInput` (`h-alice-input-height`) y nuevo tamaño `xl`
+
+- **Archivos modificados**:
+  - `components/Button/Button.variants.ts`
+  - `components/Button/Button.vue`
+  - `components/Button/Button.meta.ts`
+  - `components/Button/ButtonSandbox.vue`
+- **Problema detectado**:
+  1. El tamaño normal por defecto (`size="md"`) de `AliceButton` usaba `px-6 py-3 text-base` (`48px` de alto), quedando `6px` más alto que los controles de formulario estándar (`AliceInput`, `AliceSelect`, `AliceDatePicker`, `AliceMultiSelect`, `AliceSearchInput`), cuyo alto en `md` es `--spacing-alice-input-height: 42px` (`h-alice-input-height`) con `text-sm`.
+  2. La prop `expanded` aplicaba `"w-full h-full"`, lo cual al combinarse con clases de altura fija (`h-*`) podía sobrescribir la altura del botón en contenedores flexibles verticales.
+- **Descripción de las mejoras**:
+  - **Escala de tamaños alineada con `AliceInput`**:
+    - `sm`: `h-8 px-3 text-xs` (`32px`, igual a `AliceInput` `size="sm"`).
+    - `md` (por defecto): `h-alice-input-height px-5 text-sm` (`42px`, idéntico a `AliceInput`, `AliceSelect` y `AliceDatePicker`).
+    - `lg`: `h-12 px-6 py-3 text-base` (`48px`, conserva la medida que antes tenía `md` y coincide con `AliceInput` `size="lg"`).
+    - `xl` (nuevo): `h-14 px-8 py-4 text-lg` (`56px`, conserva como escala superior la medida que antes tenía `lg`).
+  - **Tamaño de ícono adaptativo (`resolvedIconSize`)**: Si no se especifica `iconSize`, se ajusta automáticamente según `size` (`16` en `sm`/`icon-sm`, `18` en `md` igual que `AliceInput`, `20` en `lg`/`icon`, `22` en `xl`).
+  - **Corrección de `expanded`**: Aplica únicamente `w-full` para respetar siempre la altura definida por `size`.
+- **Pendiente para documentación / pruebas en librería**:
+  - Verificar visualmente `AliceButton` junto a `AliceInput` en las escalas `sm`, `md`, `lg` y el nuevo `xl` en `ButtonShowcase.vue`.

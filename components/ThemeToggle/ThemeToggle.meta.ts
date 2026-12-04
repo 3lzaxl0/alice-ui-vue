@@ -9,8 +9,8 @@ export const themeToggleMeta: ComponentDoc = {
     { name: 'variant', type: "'sidebar' | 'button' | 'minimal' | 'switch' | 'segmented'", default: "'sidebar'", description: 'Variante de diseño del conmutador.' },
     { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'Tamaño del conmutador (afecta el tamaño del texto, padding e íconos).' },
     { name: 'expanded', type: 'boolean', default: 'undefined', description: 'Controla si se muestra el texto descriptivo del tema. Si no se especifica, hereda el estado de expansión de la barra lateral.' },
-    { name: 'iconOnly', type: 'boolean', default: 'false', description: 'Indica si se deben ocultar todas las etiquetas de texto mostrando únicamente los íconos.' },
-    { name: 'allowSystem', type: 'boolean', default: 'false', description: 'Habilita la sincronización del tema con el sistema operativo y el modo auto-detección.' },
+    { name: 'iconOnly', type: 'boolean', default: 'false', description: 'Indica si se deben ocultar todas las etiquetas de texto mostrando únicamente los íconos (la variante minimal siempre muestra solo el ícono).' },
+    { name: 'allowSystem', type: 'boolean', default: 'true', description: 'Habilita la sincronización del tema con el sistema operativo y el modo auto-detección.' },
     { name: 'disabled', type: 'boolean', default: 'false', description: 'Deshabilita la interacción con el botón.' },
   ],
   demoOptions: [
