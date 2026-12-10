@@ -1,5 +1,6 @@
 import { ref, computed } from 'vue'
 import { injectThemeScale } from '../utils/theme'
+import { aliceStorage } from '../utils/storage'
 
 const THEME_STORAGE_KEY = 'alice-theme'
 const PRIMARY_COLOR_STORAGE_KEY = 'alice-primary-color'
@@ -7,26 +8,29 @@ const DEFAULT_PRIMARY_COLOR = '#3b82f6'
 
 export type ThemeMode = 'light' | 'dark' | 'system'
 
+function isValidThemeMode(val: string | null): val is ThemeMode {
+  return val === 'light' || val === 'dark' || val === 'system'
+}
+
+function readStoredTheme(): ThemeMode {
+  const raw = aliceStorage.getRaw(THEME_STORAGE_KEY)
+  return isValidThemeMode(raw) ? raw : 'system'
+}
+
+function readStoredPrimaryColor(): string {
+  return aliceStorage.getRaw(PRIMARY_COLOR_STORAGE_KEY) || DEFAULT_PRIMARY_COLOR
+}
+
 // Helper to determine if media query is dark
 const getSystemDark = () => {
-  if (typeof window === 'undefined') return false
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false
   return window.matchMedia('(prefers-color-scheme: dark)').matches
 }
 
 // Shared state
-const theme = ref<ThemeMode>((localStorage.getItem(THEME_STORAGE_KEY) as ThemeMode) || 'system')
-const primaryColor = ref(localStorage.getItem(PRIMARY_COLOR_STORAGE_KEY) || DEFAULT_PRIMARY_COLOR)
+const theme = ref<ThemeMode>(readStoredTheme())
+const primaryColor = ref(readStoredPrimaryColor())
 const systemIsDark = ref(getSystemDark())
-
-// Watch system theme change
-if (typeof window !== 'undefined') {
-  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-    systemIsDark.value = e.matches
-    if (theme.value === 'system') {
-      applyThemeClass(e.matches)
-    }
-  })
-}
 
 const isDark = computed(() => {
   if (theme.value === 'system') {
@@ -50,6 +54,34 @@ function applyThemeClass(dark: boolean) {
   })
 }
 
+// Watch OS theme change & cross-tab storage updates
+if (typeof window !== 'undefined') {
+  if (typeof window.matchMedia === 'function') {
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+      systemIsDark.value = e.matches
+      if (theme.value === 'system') {
+        applyThemeClass(e.matches)
+      }
+    })
+  }
+
+  aliceStorage.subscribe(THEME_STORAGE_KEY, (newValue) => {
+    const nextTheme: ThemeMode = isValidThemeMode(newValue) ? newValue : 'system'
+    if (theme.value !== nextTheme) {
+      theme.value = nextTheme
+      applyThemeClass(isDark.value)
+    }
+  })
+
+  aliceStorage.subscribe(PRIMARY_COLOR_STORAGE_KEY, (newValue) => {
+    const nextColor = newValue || DEFAULT_PRIMARY_COLOR
+    if (primaryColor.value !== nextColor) {
+      primaryColor.value = nextColor
+      injectThemeScale('primary', nextColor)
+    }
+  })
+}
+
 /**
  * Alice UI Theme Composable
  * Centralizes theme (light/dark/system) and semantic color customization logic.
@@ -60,7 +92,7 @@ export function useTheme() {
    */
   function setTheme(newTheme: ThemeMode) {
     theme.value = newTheme
-    localStorage.setItem(THEME_STORAGE_KEY, newTheme)
+    aliceStorage.setRaw(THEME_STORAGE_KEY, newTheme)
     applyThemeClass(isDark.value)
   }
 
@@ -90,7 +122,7 @@ export function useTheme() {
    */
   function setPrimaryColor(hex: string) {
     primaryColor.value = hex
-    localStorage.setItem(PRIMARY_COLOR_STORAGE_KEY, hex)
+    aliceStorage.setRaw(PRIMARY_COLOR_STORAGE_KEY, hex)
     injectThemeScale('primary', hex)
   }
 
@@ -102,11 +134,12 @@ export function useTheme() {
   }
 
   /**
-   * Initializes theme and colors from localStorage or defaults.
+   * Initializes theme and colors from storage (re-reading in case storage namespace changed).
    */
   function initTheme() {
+    theme.value = readStoredTheme()
+    primaryColor.value = readStoredPrimaryColor()
     applyThemeClass(isDark.value)
-    // Always inject the primary color on init
     injectThemeScale('primary', primaryColor.value)
   }
 
@@ -121,4 +154,3 @@ export function useTheme() {
     initTheme,
   }
 }
-

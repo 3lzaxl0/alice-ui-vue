@@ -1,10 +1,13 @@
 <script setup lang="ts">
-import { ref, computed, provide } from 'vue'
+import { ref, computed, provide, watch, onUnmounted } from 'vue'
 import { Menu, LogOut, UserCircle } from 'lucide-vue-next'
 import SidebarItem from './SidebarItem.vue'
 import DropdownMenu from '../DropdownMenu/DropdownMenu.vue'
 import AliceThemeToggle from '../ThemeToggle/ThemeToggle.vue'
 import AliceThemeColorPicker from '../ThemeColorPicker/ThemeColorPicker.vue'
+import { aliceStorage } from '../../utils/storage'
+
+const SIDEBAR_PINNED_KEY = 'alice-sidebar-pinned'
 
 defineOptions({
   name: 'AliceSidebar',
@@ -46,13 +49,36 @@ const emit = defineEmits<{
   (e: 'switchRole', domainCode: string): void
 }>()
 
-const isPinned = ref(localStorage.getItem('alice-sidebar-pinned') === 'true')
+const isPinned = ref(
+  props.persistence ? aliceStorage.getRaw(SIDEBAR_PINNED_KEY) === 'true' : false,
+)
 const isMobileOpen = ref(false)
 const isCustomizing = ref(false)
 
+watch(
+  () => props.persistence,
+  (enabled) => {
+    if (enabled) {
+      isPinned.value = aliceStorage.getRaw(SIDEBAR_PINNED_KEY) === 'true'
+    }
+  },
+)
+
+const unsubscribePinned = aliceStorage.subscribe(SIDEBAR_PINNED_KEY, (newValue) => {
+  if (props.persistence) {
+    isPinned.value = newValue === 'true'
+  }
+})
+
+onUnmounted(() => {
+  unsubscribePinned()
+})
+
 function toggleSidebar() {
   isPinned.value = !isPinned.value
-  localStorage.setItem('alice-sidebar-pinned', String(isPinned.value))
+  if (props.persistence) {
+    aliceStorage.setRaw(SIDEBAR_PINNED_KEY, String(isPinned.value))
+  }
 }
 
 // Expanded = pinned/clicked open, mobile open, or color picker open

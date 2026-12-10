@@ -114,6 +114,11 @@ export {
   hexToHsl,
   generateScale,
 } from "./utils/theme";
+export {
+  aliceStorage,
+  configureAliceStorage,
+  type AliceStorageOptions,
+} from "./utils/storage";
 export { useTheme } from "./composables/useTheme";
 export { usePageHeader } from "./composables/usePageHeader";
 export { useAlicePageRefresh } from "./composables/useAlicePageRefresh";

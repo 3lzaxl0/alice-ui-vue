@@ -6,34 +6,26 @@ export function useTableColumns<T>(
   selectionType: Ref<'none' | 'single' | 'multiple'>,
 ) {
   /* -------------------------------------------------------------------------- */
-  /*                               resize LOGIC                                 */
+  /*                               RESIZE LOGIC                                 */
   /* -------------------------------------------------------------------------- */
+  // Stores ONLY column widths explicitly resized by the user (or loaded from a variant).
+  // Unresized columns read directly from `col.width` so code updates take effect immediately.
   const columnWidths = ref<Record<string, string>>({})
   const hasBeenResized = ref(false)
   const resizingColumn = ref<string | null>(null)
   const startX = ref(0)
   const startWidth = ref(0)
 
-  // Initialize widths
-  watch(
-    columns,
-    (cols) => {
-      cols.forEach((col) => {
-        if (col.width && !columnWidths.value[String(col.key)]) {
-          columnWidths.value[String(col.key)] = col.width
-        }
-      })
-    },
-    { immediate: true },
-  )
-
   function startResize(e: MouseEvent, columnKey: string) {
     resizingColumn.value = columnKey
     startX.value = e.pageX
-    // Get current width in pixels
-    const currentWidth = columnWidths.value[columnKey] || '150px' // fallback
-    // Handle px or % (simple implementation assumes px mostly)
-    startWidth.value = parseInt(currentWidth, 10) || 150
+
+    const col = columns.value.find((c) => String(c.key) === columnKey)
+    const thEl = (e.target as HTMLElement | null)?.closest('th')
+    const measuredWidth = thEl ? Math.round(thEl.getBoundingClientRect().width) : 0
+    const fallbackWidth = columnWidths.value[columnKey] || col?.width || '150px'
+
+    startWidth.value = measuredWidth > 0 ? measuredWidth : parseInt(fallbackWidth, 10) || 150
 
     document.addEventListener('mousemove', handleResize)
     document.addEventListener('mouseup', stopResize)

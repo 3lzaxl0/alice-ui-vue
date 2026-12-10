@@ -11,6 +11,8 @@ export interface FilterValue {
 }
 
 export interface TableState {
+  /** Schema version (v2+ persists only user-resized column widths) */
+  v?: number
   columnWidths: Record<string, string>
   orderedColumnKeys: string[]
   hiddenColumns: string[]

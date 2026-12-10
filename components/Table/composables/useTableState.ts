@@ -1,5 +1,9 @@
-import { ref, watch, computed, type Ref } from 'vue'
+import { ref, watch, computed, onBeforeUnmount, type Ref } from 'vue'
 import type { TableVariant, TableState, Column } from '../../../types'
+import { aliceStorage } from '../../../utils/storage'
+
+const TABLE_STATE_SCHEMA_VERSION = 2
+const SAVE_DEBOUNCE_MS = 250
 
 export function useTableState<T>(
   tableId: Ref<string | undefined>,
@@ -8,30 +12,32 @@ export function useTableState<T>(
   hiddenColumns: Ref<Set<string>>,
   footerOperations: Ref<Record<string, string>>,
   variants: Ref<TableVariant[]> = ref([]),
-  columns: Ref<Column<T>[]>, // New dependency
+  columns: Ref<Column<T>[]>,
 ) {
   const isReady = ref(false)
   const userVariants = ref<TableVariant[]>([])
   const activeVariantName = ref<string | null>(null)
+  let saveTimer: ReturnType<typeof setTimeout> | null = null
+
+  function clearSaveTimer() {
+    if (saveTimer !== null) {
+      clearTimeout(saveTimer)
+      saveTimer = null
+    }
+  }
 
   // Computed list of all available variants (Presets + User Saved)
   const allVariants = computed(() => {
-    // Presets first, then user variants
     const presets = variants.value.map((v) => ({ ...v, isPreset: true }))
     return [...presets, ...userVariants.value]
   })
 
   // Reset to default (Props-based)
   function resetToDefault() {
-    // Restore directly from current columns prop (handles async loaded columns)
     const cols = columns.value
 
-    // Reset widths
-    const newWidths: Record<string, string> = {}
-    cols.forEach((c) => {
-      if (c.width) newWidths[String(c.key)] = c.width
-    })
-    columnWidths.value = newWidths
+    // Clear user overrides so code-defined `col.width` values apply directly
+    columnWidths.value = {}
 
     // Reset order
     orderedColumnKeys.value = cols.map((c) => String(c.key))
@@ -50,38 +56,30 @@ export function useTableState<T>(
     saveState()
   }
 
-  // Load state from local storage
   function loadState() {
     if (!tableId.value) return
 
     // 1. Load Last Valid State (Current View)
     const key = `alice-table-state-${tableId.value}`
-    const saved = localStorage.getItem(key)
-    if (saved) {
-      try {
-        const state = JSON.parse(saved) as TableState
-        restoreState(state)
-      } catch (e) {
-        console.error('AliceTable: Failed to load state', e)
-      }
+    const state = aliceStorage.getJSON<TableState | null>(key, null)
+    if (state) {
+      restoreState(state, { isExplicitVariant: false })
     }
 
     // 2. Load User Saved Variants
     const variantsKey = `alice-table-variants-${tableId.value}`
-    const savedVariants = localStorage.getItem(variantsKey)
-    if (savedVariants) {
-      try {
-        userVariants.value = JSON.parse(savedVariants)
-      } catch (e) {
-        console.error('AliceTable: Failed to load variants', e)
-      }
-    }
+    const savedVariants = aliceStorage.getJSON<TableVariant[]>(variantsKey, [])
+    userVariants.value = Array.isArray(savedVariants) ? savedVariants : []
   }
 
-  function restoreState(state: TableState) {
-    // Restore widths
-    if (state.columnWidths) {
-      columnWidths.value = { ...state.columnWidths }
+  function restoreState(state: TableState, options?: { isExplicitVariant?: boolean }) {
+    // Only restore persisted columnWidths if created under schema v2+ (pure user resizes)
+    // or when explicitly applying a preset/saved variant. Legacy v1 entries auto-copied
+    // coded `col.width` props and would otherwise block code width updates.
+    if (options?.isExplicitVariant || state.v === TABLE_STATE_SCHEMA_VERSION) {
+      columnWidths.value = state.columnWidths ? { ...state.columnWidths } : {}
+    } else {
+      columnWidths.value = {}
     }
 
     // Restore order while preserving newly added columns defined in code
@@ -120,27 +118,43 @@ export function useTableState<T>(
     }
   }
 
-  // Save state to local storage (Current View)
   function saveState() {
+    clearSaveTimer()
     if (!tableId.value || !isReady.value) return
 
     const state: TableState = {
-      columnWidths: columnWidths.value,
-      orderedColumnKeys: orderedColumnKeys.value,
+      v: TABLE_STATE_SCHEMA_VERSION,
+      columnWidths: { ...columnWidths.value },
+      orderedColumnKeys: [...orderedColumnKeys.value],
       hiddenColumns: Array.from(hiddenColumns.value),
       footerOperations: { ...footerOperations.value },
       activeVariantName: activeVariantName.value,
     }
 
     const key = `alice-table-state-${tableId.value}`
-    localStorage.setItem(key, JSON.stringify(state))
+    aliceStorage.setJSON(key, state)
   }
 
-  // Save current state as a new variant
+  function scheduleSaveState() {
+    if (!tableId.value || !isReady.value) return
+    clearSaveTimer()
+    saveTimer = setTimeout(() => {
+      saveTimer = null
+      saveState()
+    }, SAVE_DEBOUNCE_MS)
+  }
+
+  onBeforeUnmount(() => {
+    if (saveTimer !== null) {
+      saveState()
+    }
+  })
+
   function saveVariant(name: string) {
     if (!tableId.value) return
 
     const currentState: TableState = {
+      v: TABLE_STATE_SCHEMA_VERSION,
       columnWidths: { ...columnWidths.value },
       orderedColumnKeys: [...orderedColumnKeys.value],
       hiddenColumns: Array.from(hiddenColumns.value),
@@ -155,7 +169,6 @@ export function useTableState<T>(
       isPreset: false,
     }
 
-    // Update or Add
     const docIndex = userVariants.value.findIndex((v) => v.name === variantName)
     if (docIndex >= 0) {
       userVariants.value[docIndex] = newVariant
@@ -170,7 +183,7 @@ export function useTableState<T>(
   function persistVariants() {
     if (!tableId.value || !isReady.value) return
     const variantsKey = `alice-table-variants-${tableId.value}`
-    localStorage.setItem(variantsKey, JSON.stringify(userVariants.value))
+    aliceStorage.setJSON(variantsKey, userVariants.value)
   }
 
   function deleteVariant(variantName: string) {
@@ -184,13 +197,13 @@ export function useTableState<T>(
     persistVariants()
   }
 
-  // Auto-save watcher? Or manual save?
+  // Debounced auto-save prevents synchronous JSON.stringify + localStorage.setItem
+  // on every mousemove frame while dragging a column resize handle.
   watch(
     [columnWidths, orderedColumnKeys, hiddenColumns, footerOperations, activeVariantName],
     () => {
-      // Debounce could be good, but for now direct save
       if (isReady.value) {
-        saveState()
+        scheduleSaveState()
       }
     },
     { deep: true },
@@ -207,20 +220,18 @@ export function useTableState<T>(
     { immediate: true },
   )
 
-  // Method to apply a specific variant
   function applyVariant(variant: TableVariant) {
     if (!variant.state) return
-    restoreState(variant.state)
+    restoreState(variant.state, { isExplicitVariant: true })
     activeVariantName.value = variant.name
-    // Auto-save as current state
     saveState()
   }
 
   return {
     saveState,
     loadState,
-    applyVariant, // For Presets and User Variants
-    saveVariant, // For User Variants
+    applyVariant,
+    saveVariant,
     deleteVariant,
     resetToDefault,
     userVariants,

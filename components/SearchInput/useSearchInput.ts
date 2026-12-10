@@ -1,5 +1,6 @@
 import { ref, computed, watch } from 'vue'
 import { smartFuzzyMatch } from '../../utils/fuzzy'
+import { aliceStorage } from '../../utils/storage'
 
 interface Result {
   label: string
@@ -12,17 +13,11 @@ interface Result {
   _isRecent?: boolean
 }
 
-// --- Persistence helpers (localStorage) ---
+// --- Persistence helpers (centralized aliceStorage) ---
 
 function loadRecents(key: string, max: number): Result[] {
-  try {
-    const raw = localStorage.getItem(`alice-search-recent:${key}`)
-    if (!raw) return []
-    const parsed = JSON.parse(raw) as Result[]
-    return Array.isArray(parsed) ? parsed.slice(0, max) : []
-  } catch {
-    return []
-  }
+  const parsed = aliceStorage.getJSON<Result[]>(`alice-search-recent:${key}`, [])
+  return Array.isArray(parsed) ? parsed.slice(0, max) : []
 }
 
 function saveRecents(key: string, item: Result, max: number): Result[] {
@@ -33,11 +28,7 @@ function saveRecents(key: string, item: Result, max: number): Result[] {
     { label: item.label, value: item.value, description: item.description },
     ...filtered,
   ].slice(0, max)
-  try {
-    localStorage.setItem(`alice-search-recent:${key}`, JSON.stringify(updated))
-  } catch {
-    // Storage full or unavailable — fail silently
-  }
+  aliceStorage.setJSON(`alice-search-recent:${key}`, updated)
   return updated
 }
 

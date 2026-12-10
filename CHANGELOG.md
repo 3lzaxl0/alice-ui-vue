@@ -281,3 +281,30 @@ Este archivo registra mejoras, nuevas props y correcciones realizadas en los com
   - `components/Input/Input.vue`
 - **Descripción**:
   - Se agregó la prop opcional `autofocus?: boolean` (por defecto `false`) que enfoca y selecciona el contenido del `<input>` al montarse (ideal para formularios rápidos dentro de `AlicePopover` o `AliceDialog`), además de exponer `focus(selectAll?: boolean)` mediante `defineExpose`.
+
+---
+
+## 14. `utils/storage.ts` (`aliceStorage`), `useTheme`, `AliceSidebar`, `AliceTable` y `AliceSearchInput` — Capa centralizada de persistencia, sincronización multi-pestaña y optimización de estado de tablas
+
+- **Archivos creados / modificados**:
+  - `utils/storage.ts` (nuevo servicio centralizado `aliceStorage` + `configureAliceStorage`)
+  - `index.ts` (exporta `aliceStorage`, `configureAliceStorage` y `AliceStorageOptions`)
+  - `composables/useTheme.ts`
+  - `components/ThemeProvider/ThemeProvider.vue` (nueva prop opcional `storageNamespace?: string`)
+  - `components/Sidebar/Sidebar.vue`
+  - `types.ts` (`TableState.v?: number`)
+  - `components/Table/composables/useTableColumns.ts`
+  - `components/Table/composables/useTableState.ts`
+  - `components/SearchInput/useSearchInput.ts`
+- **Descripción de las 4 mejoras**:
+  1. **Adaptador centralizado `aliceStorage` con fallback en memoria y `namespace` opcional**:
+     - Todas las lecturas/escrituras de `localStorage` en `alice-ui` pasan ahora por `aliceStorage`, con protección contra entornos sin `window` (SSR/Web Workers), `SecurityError` (modo privado estricto / iframes bloqueados) y `QuotaExceededError` mediante un `Map` de respaldo en memoria.
+     - Soporta aislamiento opcional por aplicación mediante `configureAliceStorage({ namespace: 'mi_app' })` o `<AliceThemeProvider storage-namespace="mi_app">` (manteniendo compatibilidad hacia atrás con las claves `alice-*` cuando no se define `namespace`).
+  2. **Persistencia exclusiva de columnas redimensionadas por el usuario (`v: 2`) en `AliceTable`**:
+     - `useTableColumns.ts` ya no copia los `col.width` definidos por código dentro de `columnWidths`; solo registra anchos cuando el usuario arrastra manualmente el borde de una columna (tomando como punto de partida el ancho real medido del `<th>` en el DOM).
+     - `useTableState.ts` etiqueta los estados guardados con `v: 2` y descarta automáticamente los `columnWidths` heredados de entradas antiguas (`v1`) donde se habían cacheado anchos por defecto de código, de modo que cualquier ajuste de `width` en código se refleja de inmediato sin tener que borrar `localStorage` manualmente.
+  3. **Escritura con debounce (`250ms`) y flush al desmontar en `useTableState.ts`**:
+     - El `watch` profundo sobre `columnWidths` ya no ejecuta `JSON.stringify` + `localStorage.setItem` síncrono en cada evento `mousemove` (~60–120 veces/seg) al redimensionar una columna, sino con debounce de `250ms` y volcado garantizado en `onBeforeUnmount`.
+  4. **Conexión de la prop `persistence` en `AliceSidebar` y sincronización en vivo entre pestañas**:
+     - `Sidebar.vue` ahora respeta `props.persistence` antes de leer o guardar `alice-sidebar-pinned`.
+     - `useTheme.ts` y `Sidebar.vue` se suscriben al evento `storage` mediante `aliceStorage.subscribe(...)`, sincronizando al instante cambios de tema claro/oscuro/sistema, color primario y fijación del sidebar entre todas las pestañas abiertas.

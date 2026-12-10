@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { watch, onMounted } from 'vue'
 import { injectThemeScale } from '../../utils/theme'
+import { configureAliceStorage } from '../../utils/storage'
 import { useTheme } from '../../composables/useTheme'
 
 defineOptions({
@@ -19,11 +20,24 @@ const props = withDefaults(
     warningColor?: string
     /** Error color in HEX format */
     errorColor?: string
+    /** Optional namespace prefix to isolate Alice UI localStorage keys per application */
+    storageNamespace?: string
   }>(),
   {}
 )
 
 const { initTheme, setPrimaryColor } = useTheme()
+
+watch(
+  () => props.storageNamespace,
+  (ns) => {
+    if (ns !== undefined) {
+      configureAliceStorage({ namespace: ns })
+      initTheme()
+    }
+  },
+  { immediate: true },
+)
 
 // Watch for changes in colors and inject scales
 watch(
