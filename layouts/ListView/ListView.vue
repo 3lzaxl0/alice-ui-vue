@@ -29,6 +29,8 @@ withDefaults(
     groupBy?: string
     /** Permite colapsar/expandir las secciones agrupadas por fila */
     collapsibleGroups?: boolean
+    /** Habilita salto de línea multilínea en las celdas manteniendo alto fijo para scroll virtual */
+    wrap?: boolean
   }>(),
   {
     loading: false,
@@ -37,6 +39,7 @@ withDefaults(
     tableMode: 'auto',
     showDividers: false,
     collapsibleGroups: true,
+    wrap: false,
   }
 )
 
@@ -74,6 +77,7 @@ function handleFilter() {
       :show-dividers="showDividers"
       :group-by="groupBy"
       :collapsible-groups="collapsibleGroups"
+      :wrap="wrap"
       @update:selected="emit('update:selected', $event)"
     >
       <!-- Reenvío de slots específicos de AliceTable para acciones -->

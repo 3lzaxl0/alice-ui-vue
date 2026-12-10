@@ -48,13 +48,14 @@ interface Props<T> {
   visibleRows?: number
   groupBy?: string
   collapsibleGroups?: boolean
+  wrap?: boolean
 }
 
 const props = withDefaults(defineProps<Props<T>>(), {
   loading: false,
   mode: 'fixed',
   itemsPerPage: 10,
-  rowHeight: 40,
+  rowHeight: undefined,
   buffer: 1,
   selectionType: 'none',
   selected: () => [],
@@ -64,6 +65,7 @@ const props = withDefaults(defineProps<Props<T>>(), {
   hideShadow: false,
   showDividers: false,
   collapsibleGroups: true,
+  wrap: false,
 })
 
 defineOptions({
@@ -191,7 +193,14 @@ const {
   toRef(props, 'columns'),
 )
 
-// 4.5 Row Grouping
+// 4.5 Row Grouping & Effective Row Height (auto-adjusts for wrapped columns)
+const hasWrapEnabled = computed(
+  () => props.wrap || visibleColumns.value.some((col) => col.wrap === true),
+)
+const effectiveRowHeight = computed(
+  () => props.rowHeight ?? (hasWrapEnabled.value ? 56 : 40),
+)
+
 const { renderRows, toggleGroup } = useTableGroups(
   displayedData as unknown as import('vue').Ref<T[]>,
   toRef(props, 'groupBy'),
@@ -203,7 +212,7 @@ const { scrollViewport, virtualState, virtualData, isVirtual, handleScroll } = u
   renderRows,
   toRef(props, 'mode'),
   toRef(props, 'pagination'),
-  toRef(props, 'rowHeight'),
+  effectiveRowHeight,
   toRef(props, 'buffer'),
 )
 
@@ -314,7 +323,7 @@ onUnmounted(() => {
 const isFixedMode = computed(() => {
   if (isFullscreen.value) return false
   if (props.visibleRows) return true
-  return isMobile.value
+  return props.mode === 'auto' && isMobile.value
 })
 
 // Computed viewport style for strict fixed heights
@@ -330,7 +339,7 @@ const viewportStyle = computed(() => {
 
   if (isFixedMode.value) {
     const effectiveVisibleRows = props.visibleRows || 10
-    const pxHeight = effectiveVisibleRows * props.rowHeight
+    const pxHeight = effectiveVisibleRows * effectiveRowHeight.value
     style.height = `${pxHeight}px`
     style.minHeight = `${pxHeight}px`
     style.maxHeight = `${pxHeight}px`
@@ -569,7 +578,7 @@ defineExpose({
             :selection-type="selectionType"
             :selected-set="selectedSet as any"
             :striped="striped"
-            :row-height="rowHeight"
+            :row-height="effectiveRowHeight"
             :sticky-offsets="stickyOffsets"
             :sticky-right-offsets="stickyRightOffsets"
             :column-widths="columnWidths"
@@ -578,6 +587,7 @@ defineExpose({
             :dragging-column-key="draggingColumnKey"
             :show-dividers="showDividers"
             :collapsible-groups="collapsibleGroups"
+            :wrap="wrap"
             @toggle-selection="toggleSelection as any"
             @selection-drag-start="handleSelectionDragStart"
             @selection-drag-hover="handleSelectionDragHover"

@@ -4,6 +4,7 @@ export function useDatePicker(
   props: {
     modelValue: string | null // YYYY-MM-DD
     disabled?: boolean
+    maxDate?: string | null
   },
   emit: {
     (e: 'update:modelValue', value: string | null): void
@@ -12,6 +13,24 @@ export function useDatePicker(
   const isOpen = ref(false)
   const containerRef = ref<HTMLElement | null>(null)
   const inputRef = ref<HTMLInputElement | null>(null)
+
+  function resolveMaxDate(): string | null {
+    if (!props.maxDate) return null
+    if (props.maxDate === 'today') {
+      const today = new Date()
+      const y = today.getFullYear()
+      const m = String(today.getMonth() + 1).padStart(2, '0')
+      const d = String(today.getDate()).padStart(2, '0')
+      return `${y}-${m}-${d}`
+    }
+    return props.maxDate
+  }
+
+  function isWithinBounds(dateIso: string): boolean {
+    const max = resolveMaxDate()
+    if (max && dateIso > max) return false
+    return true
+  }
 
   // Mask: DD/MM/YYYY
   const MASK_BASE = '__/__/____'
@@ -64,7 +83,7 @@ export function useDatePicker(
 
     if (formatted.length === 10) {
       const parsed = parseDisplayDate(formatted)
-      if (parsed) {
+      if (parsed && isWithinBounds(parsed)) {
         emit('update:modelValue', parsed)
       }
     }
@@ -116,7 +135,7 @@ export function useDatePicker(
       inputText.value = modelToDisplay(props.modelValue)
     } else if (inputText.value.length === 10) {
       const parsed = parseDisplayDate(inputText.value)
-      if (!parsed) {
+      if (!parsed || !isWithinBounds(parsed)) {
         inputText.value = modelToDisplay(props.modelValue)
       }
     } else if (inputText.value === '') {
@@ -140,7 +159,12 @@ export function useDatePicker(
 
     if (formatted.length === 10) {
       const parsed = parseDisplayDate(formatted)
-      if (parsed) emit('update:modelValue', parsed)
+      if (parsed && isWithinBounds(parsed)) {
+        emit('update:modelValue', parsed)
+      } else {
+        inputText.value = modelToDisplay(props.modelValue)
+        if (inputRef.value) inputRef.value.value = inputText.value
+      }
     }
   }
 

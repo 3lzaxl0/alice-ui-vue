@@ -1,7 +1,7 @@
 import { cva } from "class-variance-authority";
 
 export const containerVariants = cva(
-  "inline-flex p-1 rounded-xl bg-gray-100 dark:bg-slate-900/50 border border-gray-200 dark:border-white/5 select-none items-center transition-all duration-200",
+  "inline-flex flex-wrap max-w-full gap-0.5 p-1 rounded-xl bg-gray-100 dark:bg-slate-900/50 border border-gray-200 dark:border-white/5 select-none items-center transition-all duration-200",
   {
     variants: {
       expanded: {

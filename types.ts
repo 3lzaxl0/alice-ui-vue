@@ -55,6 +55,8 @@ export interface Column<T> {
   dateFormat?: 'iso' | 'full' | 'short' | 'raw' | 'datetime' | 'timestamp'
   currencyCode?: string
   align?: 'left' | 'center' | 'right'
+  /** Allows multi-line text wrapping inside the cell while keeping fixed virtual-scroll rowHeight via automatic line-clamp. */
+  wrap?: boolean
   // Text Truncation: truncate text at this many characters and show a "Ver más" link
   maxLength?: number
   // Presentation

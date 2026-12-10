@@ -199,3 +199,76 @@ Este archivo registra mejoras, nuevas props y correcciones realizadas en los com
   - **Corrección de `expanded`**: Aplica únicamente `w-full` para respetar siempre la altura definida por `size`.
 - **Pendiente para documentación / pruebas en librería**:
   - Verificar visualmente `AliceButton` junto a `AliceInput` en las escalas `sm`, `md`, `lg` y el nuevo `xl` en `ButtonShowcase.vue`.
+
+---
+
+## 9. `AliceDatePicker` — Validación de `maxDate` (`'today'` o ISO) también al escribir o pegar en el input
+
+- **Archivos modificados**:
+  - `components/DatePicker/useDatePicker.ts`
+  - `components/DatePicker/DatePicker.meta.ts`
+- **Descripción**:
+  - `AliceCalendar` ya bloqueaba visualmente los días posteriores a `maxDate` (incluyendo la palabra clave `'today'`), pero `useDatePicker` permitía emitir fechas futuras si el usuario las tecleaba o pegaba manualmente en el campo enmascarado `DD/MM/YYYY`.
+  - Ahora `useDatePicker` valida `isWithinBounds` tanto en `handleInput` como en `handlePaste` y `handleBlur`, revirtiendo al valor válido anterior si la fecha escrita supera `maxDate`.
+
+---
+
+## 10. `AliceDashboardLayout`, `AliceContainer`, `AlicePanel` y `AliceFilterPanel` — Prevención de encogimiento y recorte en vistas con `scrollable: true`
+
+- **Archivos modificados**:
+  - `layouts/DashboardLayout/DashboardLayout.vue`
+  - `components/Container/Container.vue`
+  - `components/Panel/Panel.vue`
+  - `components/FilterPanel/FilterPanel.vue`
+  - `components/SegmentedControl/SegmentedControl.variants.ts`
+- **Problema detectado**:
+  - En `DashboardLayout.vue`, `<RouterView>`, `<transition>` y `<component>` tenían `class="flex-1 min-h-0"` incluso cuando `scrollable: true` estaba activo. Cuando el contenido inferior superaba `100vh` (p. ej. tablas largas o múltiples paneles apilados), Flexbox comprimía a los hijos con `overflow-hidden` (`min-height: 0`), encogiendo `AliceContainer` y recortando su contenido.
+- **Descripción de las mejoras**:
+  - En `DashboardLayout.vue`, cuando `scrollable` es `true`, el componente enrutado recibe `w-full shrink-0` (en lugar de `flex-1 min-h-0`), permitiendo que la vista crezca a su altura natural y haga scroll limpio dentro del viewport de `DashboardLayout`.
+  - Se agregó `shrink-0` a `AliceContainer`, `AlicePanel` y `AliceFilterPanel` para evitar compresión vertical accidental en columnas flex, y `flex-wrap max-w-full` en `AliceSegmentedControl`.
+
+---
+
+## 11. `AliceTable` y `AliceListView` — Soporte de salto de línea multilínea (`wrap` / `Column.wrap`) 100% compatible con Virtual Scroll
+
+- **Archivos modificados**:
+  - `types.ts` (`Column<T>.wrap?: boolean`)
+  - `components/Table/Table.variants.ts`
+  - `components/Table/TableCellText.vue`
+  - `components/Table/TableRow.vue`
+  - `components/Table/TableBody.vue`
+  - `components/Table/Table.vue`
+  - `components/Table/Table.meta.ts`
+  - `layouts/ListView/ListView.vue`
+- **Problema detectado**:
+  - `AliceTable` forzaba `whitespace-nowrap` en `<td>` y `truncate` de una sola línea en `TableCellText.vue`, obligando a definir `minWidth` grandes (generando scroll horizontal innecesario en tablas con muchas columnas de texto mediano).
+- **Descripción de las mejoras**:
+  - Se añadió `wrap?: boolean` tanto por columna (`Column<T>.wrap`) como de forma global en `<AliceTable wrap>` y `<AliceListView wrap>`.
+  - **Preservación estricta de `useVirtualScroll` ($O(1)$)**:
+    - Si alguna columna visible o la tabla activa `wrap` y no se pasa un `rowHeight` explícito, `effectiveRowHeight` pasa automáticamente de `40px` a `56px` (permitiendo hasta 3 líneas legibles).
+    - El contenedor interno de cada `<td>` bloquea su altura máxima a `rowHeight - 1` px con `overflow: hidden` (evitando que el algoritmo nativo de `<table>` estire una fila más allá de `rowHeight`) y `TableCellText.vue` calcula dinámicamente `-webkit-line-clamp` en función de `rowHeight`, conservando el tooltip y el botón de vista expandida (`Eye`) si un texto aún excede las líneas disponibles.
+  - **Corrección de altura fija en móvil para tablas `mode="fixed"`**: En `Table.vue`, `isFixedMode` devolvía `isMobile.value` sin verificar `props.mode === 'auto'`, forzando una altura fija de `10 * rowHeight` (`400px`–`480px`) en pantallas móviles incluso en tablas pequeñas de 1 o 2 filas (como `Niveles`, `Presión del Agua` u `Observaciones`). Ahora solo aplica la altura fija móvil cuando `props.mode === 'auto'` (o cuando se define `visibleRows` explícitamente).
+
+---
+
+## 12. `icons/` (`AlicePdfIcon`) — Nuevo módulo de íconos SVG reutilizables en Alice UI
+
+- **Archivos creados / modificados**:
+  - `icons/PdfIcon.vue`
+  - `icons/index.ts`
+  - `index.ts` (exportación de `AlicePdfIcon`)
+- **Descripción**:
+  - Se creó el directorio `src/shared/alice-ui/icons/` para centralizar íconos SVG reutilizables que no forman parte de `lucide-vue-next` y que comparten exactamente la misma interfaz de props (`size`, `strokeWidth`) para usarse directamente en `:icon` de `AliceButton`, `AliceIcon`, `AliceSectionHeader`, `AliceIconInfo`, etc.
+  - Primer ícono incorporado: `AlicePdfIcon` (documento con distintivo `PDF` en `currentColor`).
+- **Ejemplo de uso**:
+  ```vue
+  <script setup lang="ts">
+  import { AliceButton, AlicePdfIcon } from '@shared/alice-ui'
+  </script>
+
+  <template>
+    <AliceButton variant="error" size="sm" :icon="AlicePdfIcon">
+      Exportar
+    </AliceButton>
+  </template>
+  ```

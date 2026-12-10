@@ -112,7 +112,7 @@ const patternClass = computed(() => {
 
 <template>
   <div
-    class="bg-white dark:bg-slate-900 relative w-full overflow-hidden"
+    class="bg-white dark:bg-slate-900 relative w-full shrink-0 overflow-hidden"
     :class="[paddingClass, radiusClass, borderClass, shadowClass, borderStyleClass, patternClass]"
   >
     <Loading :active="loading" :type="loadingType" :text="loadingText" />

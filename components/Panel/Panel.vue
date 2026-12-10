@@ -91,7 +91,7 @@ const variantClasses = {
 
 <template>
   <div
-    class="flex flex-col bg-white dark:bg-slate-900/50 border rounded-alice-md shadow-alice-sm transition-all duration-300"
+    class="flex flex-col shrink-0 bg-white dark:bg-slate-900/50 border rounded-alice-md shadow-alice-sm transition-all duration-300"
     :class="[
       overflowVisible ? 'overflow-visible' : 'overflow-hidden',
       variantClasses[props.variant].outerBorder

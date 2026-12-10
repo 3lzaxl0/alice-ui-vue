@@ -15,7 +15,7 @@ export const datePickerMeta: ComponentDoc = {
     { name: 'displayFormat', type: 'string', default: '"DD/MM/YYYY"', description: 'Formato visual de renderizado y de escritura por máscara.' },
     { name: 'placement', type: 'bottom-left | bottom-right | bottom-center | top-left | top-right | top-center', default: '"bottom-left"', description: 'Ubicación física del popover del calendario.' },
     { name: 'mobileFullscreen', type: 'boolean', default: 'true', description: 'Abre el calendario a pantalla completa en dispositivos móviles.' },
-    { name: 'maxDate', type: 'string | null', default: 'null', description: 'Fecha máxima permitida en formato ISO YYYY-MM-DD.' },
+    { name: 'maxDate', type: "string | null", default: 'null', description: "Fecha máxima permitida en formato ISO YYYY-MM-DD o 'today'." },
   ],
   demoOptions: [
     { key: 'modelValue', label: 'modelValue (Fecha)', type: 'text', value: '2026-06-01' },

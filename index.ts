@@ -6,6 +6,9 @@ export { default as AliceSearchList, type SearchListOption } from "./layouts/Sea
 // Components - Button
 export { default as AliceButton } from "./components/Button/Button.vue";
 
+// Icons (Reusable Custom SVG Icons compatible with :icon prop)
+export { AlicePdfIcon } from "./icons";
+
 // Components - Input
 export { default as AliceInput } from "./components/Input/Input.vue";
 export { default as AliceCheckbox } from "./components/Checkbox/Checkbox.vue";

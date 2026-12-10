@@ -30,6 +30,7 @@ defineProps<{
   draggingColumnKey: string | null
   showDividers: boolean
   collapsibleGroups: boolean
+  wrap: boolean
 }>()
 
 const emit = defineEmits<{
@@ -134,6 +135,7 @@ const emit = defineEmits<{
           :column-widths="columnWidths"
           :dragging-column-key="draggingColumnKey"
           :show-dividers="showDividers"
+          :wrap="wrap"
           @toggle-selection="emit('toggle-selection', $event)"
           @selection-drag-start="emit('selection-drag-start', $event)"
           @selection-drag-hover="emit('selection-drag-hover', $event)"

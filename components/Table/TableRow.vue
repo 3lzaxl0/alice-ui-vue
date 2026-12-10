@@ -21,7 +21,7 @@ defineOptions({
   name: 'AliceTableRow',
 })
 
-defineProps<{
+const props = defineProps<{
   item: T
   index: number
   globalIndex: number
@@ -35,7 +35,12 @@ defineProps<{
   columnWidths: Record<string, string>
   draggingColumnKey: string | null
   showDividers: boolean
+  wrap: boolean
 }>()
+
+function isColumnWrapped(col: Column<T>): boolean {
+  return !!(props.wrap || col.wrap)
+}
 
 const emit = defineEmits<{
   (e: 'toggle-selection', item: T): void
@@ -145,6 +150,7 @@ function openImagePreview(url: string, title?: string) {
     </td>
 
     <td v-for="col in visibleColumns" :key="String(col.key)" :class="tableVariants.cell({
+      wrap: isColumnWrapped(col),
       frozen: !!col.frozen,
       frozenRight: !!col.frozenRight,
       selected: isSelected,
@@ -162,10 +168,18 @@ function openImagePreview(url: string, title?: string) {
         height: rowHeight + 'px',
         overflow: 'hidden',
       }" :data-col-key="String(col.key)">
-      <div class="px-3 flex items-center h-full" :class="{
-        'justify-center': col.align === 'center',
-        'justify-end': col.align === 'right',
-      }">
+      <div
+        class="flex items-center overflow-hidden"
+        :class="[
+          isColumnWrapped(col) ? 'px-2' : 'px-3',
+          col.align === 'center' ? 'justify-center' : '',
+          col.align === 'right' ? 'justify-end' : '',
+        ]"
+        :style="{
+          height: Math.max(1, rowHeight - 1) + 'px',
+          maxHeight: Math.max(1, rowHeight - 1) + 'px',
+        }"
+      >
         <slot :name="`cell-${String(col.key)}`" :item="item" :col="col">
           <div class="flex items-center gap-2.5 w-full min-w-0" :class="{
             'justify-center': col.align === 'center',
@@ -261,8 +275,14 @@ function openImagePreview(url: string, title?: string) {
                   </template>
                 </AlicePopover>
               </div>
-              <TableCellText v-else :text="String(resolveLabel(col, item))" :header="col.header"
-                @expand="openExpandDialog" />
+              <TableCellText
+                v-else
+                :text="String(resolveLabel(col, item))"
+                :header="col.header"
+                :wrap="isColumnWrapped(col)"
+                :row-height="rowHeight"
+                @expand="openExpandDialog"
+              />
             </div>
           </div>
         </slot>

@@ -86,9 +86,13 @@ export const tableVariants = {
     },
   }),
   cell: cva(
-    'whitespace-nowrap border-b border-gray-100 dark:border-slate-700 transition-colors duration-150',
+    'border-b border-gray-100 dark:border-slate-700 transition-colors duration-150',
     {
       variants: {
+        wrap: {
+          true: 'whitespace-normal',
+          false: 'whitespace-nowrap',
+        },
         frozen: {
           true: 'sticky z-30',
           false: '',
@@ -169,6 +173,9 @@ export const tableVariants = {
           selected: true,
         },
       ],
+      defaultVariants: {
+        wrap: false,
+      },
     },
   ),
   selectionCell: `w-12 px-3 py-3 text-center sticky left-0 z-50 border-b border-gray-100 dark:border-slate-700`,

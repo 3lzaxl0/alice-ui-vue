@@ -123,15 +123,23 @@ function handleSwitchRole(code: string) {
         >
           <slot>
             <!-- Integrated Routing Logic -->
-            <RouterView v-slot="{ Component }" class="flex-1 min-h-0 flex flex-col">
-              <transition :name="transitionName" mode="out-in" class="flex-1 min-h-0 flex flex-col">
+            <RouterView v-slot="{ Component }">
+              <transition :name="transitionName" mode="out-in">
                 <template v-if="persistence">
                   <KeepAlive :max="keepAliveMax">
-                    <component :is="Component" :key="route.fullPath" class="flex-1 min-h-0" />
+                    <component
+                      :is="Component"
+                      :key="route.fullPath"
+                      :class="scrollable ? 'w-full shrink-0' : 'flex-1 min-h-0 flex flex-col'"
+                    />
                   </KeepAlive>
                 </template>
                 <template v-else>
-                  <component :is="Component" :key="route.fullPath" class="flex-1 min-h-0" />
+                  <component
+                    :is="Component"
+                    :key="route.fullPath"
+                    :class="scrollable ? 'w-full shrink-0' : 'flex-1 min-h-0 flex flex-col'"
+                  />
                 </template>
               </transition>
             </RouterView>

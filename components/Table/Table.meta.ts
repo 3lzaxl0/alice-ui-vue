@@ -23,7 +23,8 @@ export const tableMeta: ComponentDoc = {
     { name: 'showDividers', type: 'boolean', default: 'false', description: 'Muestra bordes divisorios verticales entre las columnas.' },
     { name: 'visibleRows', type: 'number', default: 'undefined', description: 'Fija el número de filas visibles estableciendo un alto estricto en el viewport.' },
     { name: 'groupBy', type: 'keyof T | string', default: 'undefined', description: 'Propiedad del registro por la cual agrupar filas bajo encabezados de sección a ancho completo (100% compatible con scroll virtual y Excel).' },
-    { name: 'collapsibleGroups', type: 'boolean', default: 'true', description: 'Permite colapsar o expandir los grupos de filas al hacer clic sobre su encabezado de sección.' }
+    { name: 'collapsibleGroups', type: 'boolean', default: 'true', description: 'Permite colapsar o expandir los grupos de filas al hacer clic sobre su encabezado de sección.' },
+    { name: 'wrap', type: 'boolean', default: 'false', description: 'Habilita salto de línea multilínea en todas las celdas (también disponible por columna mediante `Column.wrap`), acotando las líneas con line-clamp según `rowHeight` (auto 56px) sin romper el scroll virtual.' }
   ],
   demoOptions: [
     { key: 'loading', label: 'Cargando', type: 'boolean', value: false },
