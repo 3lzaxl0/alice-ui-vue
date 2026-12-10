@@ -1,6 +1,7 @@
 <script setup lang="ts" generic="T">
 import { ref, computed, watch } from 'vue'
 import AlicePopover from '../../components/Popover/Popover.vue'
+import { tableVariants } from './Table.variants'
 import type { Column } from '../../types'
 import { formatCurrency } from '../../utils/currency'
 
@@ -32,6 +33,8 @@ const props = defineProps<{
   stickyRightOffsets: Record<string, string>
   columnWidths: Record<string, string>
   showDividers: boolean
+  shadowLeftKey?: string | null
+  shadowRightKey?: string | null
 }>()
 
 const footerOperations = defineModel<Record<string, string>>('footerOperations', {
@@ -117,12 +120,15 @@ function computeAggregate(col: Column<T>): string {
     <tr>
       <!-- Selection spacer -->
       <td v-if="selectionType !== 'none'"
-        class="bg-gray-50/95 dark:bg-slate-900/95 backdrop-blur-sm border-t-2 border-gray-200 dark:border-slate-600 px-6 py-2.5 sticky left-0 z-50" />
+        class="bg-gray-50/95 dark:bg-slate-900/95 backdrop-blur-sm border-t-2 border-gray-200 dark:border-slate-600 px-6 py-2.5 sticky left-0 z-50"
+        :class="shadowLeftKey === '__selection__' ? tableVariants.frozenShadowLeft : ''" />
 
       <td v-for="col in visibleColumns" :key="String(col.key)"
         class="bg-gray-50/95 dark:bg-slate-900/95 backdrop-blur-sm border-t-2 border-gray-200 dark:border-slate-600 px-6 py-2.5 relative"
         :class="[
           showDividers ? 'border-r border-gray-100 dark:border-slate-700 last:border-r-0' : '',
+          String(col.key) === shadowLeftKey ? tableVariants.frozenShadowLeft : '',
+          String(col.key) === shadowRightKey ? tableVariants.frozenShadowRight : '',
         ]" :style="{
           position: col.frozen || col.frozenRight ? 'sticky' : undefined,
           left: col.frozen ? stickyOffsets[String(col.key)] : undefined,

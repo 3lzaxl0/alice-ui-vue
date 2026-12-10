@@ -13,6 +13,8 @@ export function useTableState<T>(
   footerOperations: Ref<Record<string, string>>,
   variants: Ref<TableVariant[]> = ref([]),
   columns: Ref<Column<T>[]>,
+  currentSortColumn: Ref<string | null> = ref(null),
+  currentSortDirection: Ref<'asc' | 'desc' | null> = ref(null),
 ) {
   const isReady = ref(false)
   const userVariants = ref<TableVariant[]>([])
@@ -26,10 +28,109 @@ export function useTableState<T>(
     }
   }
 
+  function resolveCodedDefaultSort(): { column: string | null; direction: 'asc' | 'desc' | null } {
+    const defaultCol = columns.value.find((c) => c.defaultSort)
+    return {
+      column: defaultCol ? String(defaultCol.key) : null,
+      direction: defaultCol?.defaultSort ?? null,
+    }
+  }
+
+  function normalizeOrderedKeys(candidateKeys?: string[]): string[] {
+    const existingKeys = columns.value.map((c) => String(c.key))
+    if (!candidateKeys || !Array.isArray(candidateKeys)) {
+      return existingKeys
+    }
+    const existingSet = new Set(existingKeys)
+    const restored = candidateKeys.filter((k) => existingSet.has(k))
+    const restoredSet = new Set(restored)
+    for (const k of existingKeys) {
+      if (!restoredSet.has(k)) {
+        restored.push(k)
+      }
+    }
+    return restored
+  }
+
   // Computed list of all available variants (Presets + User Saved)
   const allVariants = computed(() => {
     const presets = variants.value.map((v) => ({ ...v, isPreset: true }))
     return [...presets, ...userVariants.value]
+  })
+
+  // Detects whether the current live table configuration diverges from the active saved/preset view
+  const isActiveVariantDirty = computed<boolean>(() => {
+    if (!activeVariantName.value) return false
+    const active = allVariants.value.find((v) => v.name === activeVariantName.value)
+    if (!active?.state) return false
+
+    const target = active.state
+    const existingKeys = new Set(columns.value.map((c) => String(c.key)))
+
+    // 1. Column widths (for existing columns)
+    const targetWidths = target.columnWidths ?? {}
+    for (const key of existingKeys) {
+      const curW = columnWidths.value[key] || ''
+      const tarW = targetWidths[key] || ''
+      if (curW !== tarW) return true
+    }
+
+    // 2. Column order
+    const expectedOrder = normalizeOrderedKeys(target.orderedColumnKeys)
+    const currentOrder = orderedColumnKeys.value.filter((k) => existingKeys.has(k))
+    if (
+      currentOrder.length !== expectedOrder.length ||
+      currentOrder.some((k, idx) => k !== expectedOrder[idx])
+    ) {
+      return true
+    }
+
+    // 3. Hidden columns
+    const targetHidden = new Set(
+      (target.hiddenColumns ?? []).filter((k) => existingKeys.has(k)),
+    )
+    const currentHidden = Array.from(hiddenColumns.value).filter((k) => existingKeys.has(k))
+    if (
+      currentHidden.length !== targetHidden.size ||
+      currentHidden.some((k) => !targetHidden.has(k))
+    ) {
+      return true
+    }
+
+    // 4. Footer operations
+    const expectedFooters: Record<string, string> = {}
+    columns.value.forEach((c) => {
+      if (c.footer) expectedFooters[String(c.key)] = c.footer
+    })
+    if (target.footerOperations) {
+      Object.assign(expectedFooters, target.footerOperations)
+    }
+    for (const key of existingKeys) {
+      const curOp = footerOperations.value[key] || ''
+      const expOp = expectedFooters[key] || ''
+      if (curOp !== expOp) return true
+    }
+
+    // 5. Active sort
+    let expectedSortCol: string | null
+    let expectedSortDir: 'asc' | 'desc' | null
+    if (target.sortColumn !== undefined || target.sortDirection !== undefined) {
+      const hasCol = !!target.sortColumn && existingKeys.has(target.sortColumn)
+      expectedSortCol = hasCol ? target.sortColumn! : null
+      expectedSortDir = hasCol ? (target.sortDirection ?? null) : null
+    } else {
+      const def = resolveCodedDefaultSort()
+      expectedSortCol = def.column
+      expectedSortDir = def.direction
+    }
+    if (
+      (currentSortColumn.value ?? null) !== expectedSortCol ||
+      (currentSortDirection.value ?? null) !== expectedSortDir
+    ) {
+      return true
+    }
+
+    return false
   })
 
   // Reset to default (Props-based)
@@ -51,6 +152,11 @@ export function useTableState<T>(
       if (c.footer) newFooters[String(c.key)] = c.footer
     })
     footerOperations.value = newFooters
+
+    // Reset sort to code-defined defaultSort
+    const defSort = resolveCodedDefaultSort()
+    currentSortColumn.value = defSort.column
+    currentSortDirection.value = defSort.direction
 
     activeVariantName.value = null
     saveState()
@@ -84,21 +190,17 @@ export function useTableState<T>(
 
     // Restore order while preserving newly added columns defined in code
     if (state.orderedColumnKeys && Array.isArray(state.orderedColumnKeys)) {
-      const existingKeys = new Set(columns.value.map((c) => String(c.key)))
-      const restored = state.orderedColumnKeys.filter((k) => existingKeys.has(k))
-      const restoredSet = new Set(restored)
-      columns.value.forEach((c) => {
-        const k = String(c.key)
-        if (!restoredSet.has(k)) {
-          restored.push(k)
-        }
-      })
-      orderedColumnKeys.value = restored
+      orderedColumnKeys.value = normalizeOrderedKeys(state.orderedColumnKeys)
     }
 
-    // Restore hidden
+    // Restore hidden (ensure at least 1 column remains visible)
     if (state.hiddenColumns && Array.isArray(state.hiddenColumns)) {
-      hiddenColumns.value = new Set(state.hiddenColumns)
+      const nextHidden = new Set(state.hiddenColumns)
+      const allKeys = columns.value.map((c) => String(c.key))
+      if (allKeys.length > 0 && allKeys.every((k) => nextHidden.has(k))) {
+        nextHidden.delete(allKeys[0]!)
+      }
+      hiddenColumns.value = nextHidden
     }
 
     // Restore footers
@@ -111,6 +213,18 @@ export function useTableState<T>(
       Object.assign(newFooters, state.footerOperations)
     }
     footerOperations.value = newFooters
+
+    // Restore sort
+    if (state.sortColumn !== undefined || state.sortDirection !== undefined) {
+      const existingKeys = new Set(columns.value.map((c) => String(c.key)))
+      const validCol = !!state.sortColumn && existingKeys.has(state.sortColumn)
+      currentSortColumn.value = validCol ? state.sortColumn! : null
+      currentSortDirection.value = validCol ? (state.sortDirection ?? null) : null
+    } else if (options?.isExplicitVariant) {
+      const defSort = resolveCodedDefaultSort()
+      currentSortColumn.value = defSort.column
+      currentSortDirection.value = defSort.direction
+    }
 
     // Restore active variant
     if (state.activeVariantName !== undefined) {
@@ -129,6 +243,8 @@ export function useTableState<T>(
       hiddenColumns: Array.from(hiddenColumns.value),
       footerOperations: { ...footerOperations.value },
       activeVariantName: activeVariantName.value,
+      sortColumn: currentSortColumn.value,
+      sortDirection: currentSortDirection.value,
     }
 
     const key = `alice-table-state-${tableId.value}`
@@ -159,6 +275,8 @@ export function useTableState<T>(
       orderedColumnKeys: [...orderedColumnKeys.value],
       hiddenColumns: Array.from(hiddenColumns.value),
       footerOperations: { ...footerOperations.value },
+      sortColumn: currentSortColumn.value,
+      sortDirection: currentSortDirection.value,
     }
 
     const variantName = name.toLowerCase().replace(/\s+/g, '-')
@@ -200,7 +318,15 @@ export function useTableState<T>(
   // Debounced auto-save prevents synchronous JSON.stringify + localStorage.setItem
   // on every mousemove frame while dragging a column resize handle.
   watch(
-    [columnWidths, orderedColumnKeys, hiddenColumns, footerOperations, activeVariantName],
+    [
+      columnWidths,
+      orderedColumnKeys,
+      hiddenColumns,
+      footerOperations,
+      activeVariantName,
+      currentSortColumn,
+      currentSortDirection,
+    ],
     () => {
       if (isReady.value) {
         scheduleSaveState()
@@ -237,5 +363,6 @@ export function useTableState<T>(
     userVariants,
     allVariants,
     activeVariantName,
+    isActiveVariantDirty,
   }
 }

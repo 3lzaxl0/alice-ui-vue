@@ -36,6 +36,8 @@ const props = defineProps<{
   draggingColumnKey: string | null
   showDividers: boolean
   wrap: boolean
+  shadowLeftKey?: string | null
+  shadowRightKey?: string | null
 }>()
 
 function isColumnWrapped(col: Column<T>): boolean {
@@ -135,13 +137,16 @@ function openImagePreview(url: string, title?: string) {
   })
     " :style="{ height: rowHeight + 'px' }">
     <!-- Selection Cell -->
-    <td v-if="selectionType !== 'none'" key="selection-cell" :class="tableVariants.cell({
-      frozen: true,
-      selected: isSelected,
-      striped: striped,
-      isEvenIndex: globalIndex % 2 === 0,
-    })
-      " class="text-center left-0 p-0" :style="{ height: rowHeight + 'px' }"
+    <td v-if="selectionType !== 'none'" key="selection-cell" :class="[
+      tableVariants.cell({
+        frozen: true,
+        selected: isSelected,
+        striped: striped,
+        isEvenIndex: globalIndex % 2 === 0,
+      }),
+      shadowLeftKey === '__selection__' ? tableVariants.frozenShadowLeft : '',
+      'text-center left-0 p-0',
+    ]" :style="{ height: rowHeight + 'px' }"
       @mousedown.prevent="emit('selection-drag-start', item)" @mouseenter="emit('selection-drag-hover', item)">
       <div class="px-3 flex items-center justify-center h-full">
         <AliceCheckbox v-if="selectionType === 'multiple'" :model-value="isSelected" class="pointer-events-none" />
@@ -149,17 +154,21 @@ function openImagePreview(url: string, title?: string) {
       </div>
     </td>
 
-    <td v-for="col in visibleColumns" :key="String(col.key)" :class="tableVariants.cell({
-      wrap: isColumnWrapped(col),
-      frozen: !!col.frozen,
-      frozenRight: !!col.frozenRight,
-      selected: isSelected,
-      striped: striped,
-      isEvenIndex: globalIndex % 2 === 0,
-      dragging: draggingColumnKey === String(col.key),
-      divided: showDividers,
-    })
-      " class="p-0" :style="{
+    <td v-for="col in visibleColumns" :key="String(col.key)" :class="[
+      tableVariants.cell({
+        wrap: isColumnWrapped(col),
+        frozen: !!col.frozen,
+        frozenRight: !!col.frozenRight,
+        selected: isSelected,
+        striped: striped,
+        isEvenIndex: globalIndex % 2 === 0,
+        dragging: draggingColumnKey === String(col.key),
+        divided: showDividers,
+      }),
+      String(col.key) === shadowLeftKey ? tableVariants.frozenShadowLeft : '',
+      String(col.key) === shadowRightKey ? tableVariants.frozenShadowRight : '',
+      'p-0',
+    ]" :style="{
         left: col.frozen ? stickyOffsets[String(col.key)] : undefined,
         right: col.frozenRight ? stickyRightOffsets[String(col.key)] : undefined,
         width: columnWidths[String(col.key)] || col.width,

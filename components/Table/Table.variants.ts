@@ -1,15 +1,23 @@
 import { cva } from 'class-variance-authority'
 
-const selectedBg = '!bg-primary-100 dark:!bg-primary-950'
+// Opaque backgrounds are mandatory so sticky (frozen) cells never bleed scrolling content underneath.
+// Light mode scale: white (even) -> slate-100 (odd zebra) -> primary-100 (hover) -> primary-200 (selected).
+// Dark mode scale: slate-950 (even) -> slate-900 (odd zebra) -> opaque primary-500/18% mix (hover) -> opaque primary-500/30% mix (selected).
+const selectedBg = '!bg-primary-200 dark:!bg-alice-table-selected-dark'
 const baseBg = 'bg-white dark:bg-slate-950'
-const stripeBg = 'bg-slate-50 dark:bg-slate-900'
-const hoverClasses = 'hover:bg-primary-50 dark:hover:bg-slate-800'
-const groupHoverClasses = 'group-hover:bg-primary-50 dark:group-hover:bg-slate-800'
+const stripeBg = 'bg-slate-100 dark:bg-slate-900'
+const hoverClasses = 'hover:bg-primary-100 dark:hover:bg-alice-table-hover-dark'
+const groupHoverClasses = 'group-hover:bg-primary-100 dark:group-hover:bg-alice-table-hover-dark'
 
 export const tableVariants = {
   header: `sticky top-0 z-50 text-xs uppercase text-gray-500 dark:text-gray-400 font-semibold tracking-wider ${baseBg}`,
+  selectionCell: `w-12 px-3 py-2 text-center sticky left-0 z-50 border-b border-slate-200/80 dark:border-white/10 ${baseBg}`,
+  frozenShadowLeft:
+    'shadow-[5px_0_6px_-4px_rgba(15,23,42,0.14)] dark:shadow-[5px_0_8px_-4px_rgba(0,0,0,0.55)]',
+  frozenShadowRight:
+    'shadow-[-5px_0_6px_-4px_rgba(15,23,42,0.14)] dark:shadow-[-5px_0_8px_-4px_rgba(0,0,0,0.55)]',
   groupHeaderCell: cva(
-    'px-2 py-1.5 border-b border-r border-gray-200/80 dark:border-slate-700/80 last:border-r-0 whitespace-nowrap select-none text-[11px] uppercase text-slate-600 dark:text-slate-300 font-bold tracking-wider text-center bg-slate-50 dark:bg-slate-900',
+    'px-2 py-1.5 border-b border-r border-slate-200/90 dark:border-slate-700/80 last:border-r-0 whitespace-nowrap select-none text-[11px] uppercase text-slate-600 dark:text-slate-300 font-bold tracking-wider text-center bg-slate-100 dark:bg-slate-900',
     {
       variants: {
         frozen: {
@@ -24,11 +32,11 @@ export const tableVariants = {
     },
   ),
   headerCell: cva(
-    `px-2 py-2 border-b border-gray-100 dark:border-white/10 whitespace-nowrap group select-none relative text-xs uppercase text-gray-500 dark:text-gray-400 font-semibold tracking-wider ${baseBg}`,
+    `px-2 py-2 border-b border-slate-200/80 dark:border-white/10 whitespace-nowrap group select-none relative text-xs uppercase text-gray-600 dark:text-gray-400 font-semibold tracking-wider ${baseBg}`,
     {
       variants: {
         sortable: {
-          true: 'cursor-pointer hover:bg-gray-100 dark:hover:bg-slate-700',
+          true: 'cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800',
           false: '',
         },
         frozen: {
@@ -44,13 +52,14 @@ export const tableVariants = {
           false: '',
         },
         divided: {
-          true: 'border-r border-gray-100 dark:border-slate-700 last:border-r-0',
+          true: 'border-r border-slate-200/70 dark:border-slate-700 last:border-r-0',
           false: '',
         },
       },
     },
   ),
-  row: cva('transition-colors duration-150 group', {
+  // Avoid `transition-colors` on virtualized rows/cells so fast scrolling never animates zebra parity swaps.
+  row: cva('group', {
     variants: {
       selected: {
         true: selectedBg,
@@ -86,7 +95,7 @@ export const tableVariants = {
     },
   }),
   cell: cva(
-    'border-b border-gray-100 dark:border-slate-700 transition-colors duration-150',
+    'border-b border-slate-200/70 dark:border-slate-700',
     {
       variants: {
         wrap: {
@@ -110,7 +119,7 @@ export const tableVariants = {
           false: '',
         },
         divided: {
-          true: 'border-r border-gray-100 dark:border-slate-700 last:border-r-0',
+          true: 'border-r border-slate-200/70 dark:border-slate-700 last:border-r-0',
           false: '',
         },
         striped: {
@@ -163,20 +172,10 @@ export const tableVariants = {
           selected: false,
           class: `${baseBg} ${groupHoverClasses}`,
         },
-        // Selected frozen cells — explicit bg so sticky doesn't show through
-        {
-          frozen: true,
-          selected: true,
-        },
-        {
-          frozenRight: true,
-          selected: true,
-        },
       ],
       defaultVariants: {
         wrap: false,
       },
     },
   ),
-  selectionCell: `w-12 px-3 py-3 text-center sticky left-0 z-50 border-b border-gray-100 dark:border-slate-700`,
 }

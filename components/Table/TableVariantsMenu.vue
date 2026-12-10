@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="T">
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { Layout, Trash2, Save, RotateCcw, RefreshCw, X } from 'lucide-vue-next'
 import AlicePopover from '../../components/Popover/Popover.vue'
 import AliceCheckbox from '../../components/Checkbox/Checkbox.vue'
@@ -11,12 +11,13 @@ defineOptions({
   name: 'AliceTableVariantsMenu',
 })
 
-defineProps<{
+const props = defineProps<{
   tableId?: string
   columns: Column<T>[]
   hiddenColumns: Set<string>
   allVariants: TableVariant[]
   activeVariantName: string | null
+  isActiveVariantDirty?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -32,9 +33,25 @@ const emit = defineEmits<{
 const popoverRef = ref<InstanceType<typeof AlicePopover> | null>(null)
 const newVariantName = ref('')
 
+const menuColumns = computed(() => props.columns.filter((c) => !c.hideFromMenu))
+
+const visibleColumnsCount = computed(
+  () => props.columns.filter((c) => !props.hiddenColumns.has(String(c.key))).length,
+)
+
+function isLastVisibleColumn(col: Column<T>): boolean {
+  return !props.hiddenColumns.has(String(col.key)) && visibleColumnsCount.value <= 1
+}
+
+function handleToggleColumn(col: Column<T>) {
+  if (isLastVisibleColumn(col)) return
+  const key = String(col.key)
+  emit('toggle-column', key, props.hiddenColumns.has(key))
+}
+
 const handleSaveVariant = () => {
   if (!newVariantName.value.trim()) return
-  emit('save-variant', newVariantName.value)
+  emit('save-variant', newVariantName.value.trim())
   newVariantName.value = ''
 }
 </script>
@@ -75,14 +92,25 @@ const handleSaveVariant = () => {
         </span>
         <div class="flex flex-col gap-1 max-h-40 overflow-y-auto custom-scrollbar p-1">
           <div
-            v-for="col in columns.filter((c) => !c.hideFromMenu)"
+            v-for="col in menuColumns"
             :key="String(col.key)"
-            class="flex items-center gap-2 px-2 py-1.5 hover:bg-gray-50 dark:hover:bg-slate-700/50 rounded-lg cursor-pointer transition-colors"
-            @click.stop="emit('toggle-column', String(col.key), hiddenColumns.has(String(col.key)))"
+            class="flex items-center gap-2 px-2 py-1.5 rounded-lg transition-colors"
+            :class="
+              isLastVisibleColumn(col)
+                ? 'opacity-50 cursor-not-allowed'
+                : 'hover:bg-gray-50 dark:hover:bg-slate-700/50 cursor-pointer'
+            "
+            :title="
+              isLastVisibleColumn(col)
+                ? 'Debe permanecer al menos una columna visible'
+                : undefined
+            "
+            @click.stop="handleToggleColumn(col)"
           >
             <AliceCheckbox
               :model-value="!hiddenColumns.has(String(col.key))"
-              @update:model-value="emit('toggle-column', String(col.key), $event)"
+              :disabled="isLastVisibleColumn(col)"
+              @update:model-value="!isLastVisibleColumn(col) && emit('toggle-column', String(col.key), $event)"
             />
             <div class="flex flex-col min-w-0">
               <span
@@ -119,7 +147,7 @@ const handleSaveVariant = () => {
         <!-- New / Update Variant Input -->
         <div v-if="tableId" class="flex gap-2">
           <AliceInput
-            id="new-variant-name"
+            :id="`new-variant-name-${tableId || 'default'}`"
             v-model="newVariantName"
             placeholder="Nueva vista..."
             class="flex-1"
@@ -129,7 +157,7 @@ const handleSaveVariant = () => {
           <div class="flex gap-1">
             <AliceButton
               @click="handleSaveVariant"
-              :disabled="!newVariantName"
+              :disabled="!newVariantName.trim()"
               variant="primary"
               size="sm"
               class="px-2"
@@ -142,10 +170,15 @@ const handleSaveVariant = () => {
                 allVariants.find((v) => v.name === activeVariantName && !v.isPreset)
               "
               @click="emit('update-active-variant')"
-              variant="primary" design="ghost-subtle"
+              :variant="isActiveVariantDirty ? 'warning' : 'primary'"
+              :design="isActiveVariantDirty ? 'solid' : 'ghost-subtle'"
               size="sm"
               class="px-2"
-              title="Actualizar vista actual"
+              :title="
+                isActiveVariantDirty
+                  ? 'Guardar cambios pendientes en la vista actual'
+                  : 'Actualizar vista actual'
+              "
               :icon="RefreshCw"
             />
           </div>
@@ -159,7 +192,7 @@ const handleSaveVariant = () => {
           <div
             v-for="(variant, idx) in allVariants"
             :key="idx"
-            class="flex items-center justify-between group p-2 rounded-lg cursor-pointer transition-colors border"
+            class="flex items-center justify-between gap-2 group p-2 rounded-lg cursor-pointer transition-colors border"
             :class="[
               activeVariantName === variant.name
                 ? 'bg-primary-50 dark:bg-primary-900/20 border-primary-200 dark:border-primary-800'
@@ -167,10 +200,11 @@ const handleSaveVariant = () => {
             ]"
             @click="emit('apply-variant', variant)"
           >
-            <div class="flex items-center gap-2 truncate">
+            <div class="flex items-center gap-2 min-w-0">
               <div
                 v-if="activeVariantName === variant.name"
-                class="w-1.5 h-1.5 rounded-full bg-primary-500 shrink-0"
+                class="w-1.5 h-1.5 rounded-full shrink-0"
+                :class="isActiveVariantDirty ? 'bg-amber-500' : 'bg-primary-500'"
               ></div>
               <span
                 class="text-sm truncate"
@@ -181,6 +215,13 @@ const handleSaveVariant = () => {
                 "
                 >{{ variant.label }}</span
               >
+              <span
+                v-if="activeVariantName === variant.name && isActiveVariantDirty"
+                class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300 shrink-0 leading-none"
+                title="Hay cambios sin guardar respecto a esta vista"
+              >
+                Modificado
+              </span>
             </div>
             <AliceButton
               v-if="!variant.isPreset"
@@ -188,7 +229,7 @@ const handleSaveVariant = () => {
               size="icon-sm"
               :icon-size="14"
               @click.stop="emit('delete-variant', variant.name)"
-              class="text-error-400 hover:text-error-600 hover:bg-error-50 dark:hover:bg-error-900/20"
+              class="text-error-400 hover:text-error-600 hover:bg-error-50 dark:hover:bg-error-900/20 shrink-0"
               :icon="Trash2"
             />
           </div>

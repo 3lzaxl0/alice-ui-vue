@@ -12,7 +12,7 @@ export const tableMeta: ComponentDoc = {
     { name: 'pagination', type: 'boolean', default: 'false', description: 'Habilita la paginación del lado del cliente.' },
     { name: 'itemsPerPage', type: 'number', default: '10', description: 'Número de elementos por página cuando la paginación está activa.' },
     { name: 'rowHeight', type: 'number', default: '40', description: 'Altura de cada fila en píxeles (requerido para scroll virtual).' },
-    { name: 'buffer', type: 'number', default: '1', description: 'Cantidad de filas a renderizar fuera del viewport para scroll virtual.' },
+    { name: 'buffer', type: 'number', default: '6', description: 'Cantidad de filas de reserva a renderizar arriba y abajo fuera del viewport para scroll virtual fluido.' },
     { name: 'selectionType', type: '"none" | "single" | "multiple"', default: '"none"', description: 'Modo de selección de filas.' },
     { name: 'selected', type: 'T[]', default: '[]', description: 'Lista de elementos seleccionados (soportado con v-model:selected).' },
     { name: 'striped', type: 'boolean', default: 'true', description: 'Aplica fondo alterno (cebreado) a las filas de la tabla.' },

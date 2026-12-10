@@ -22,6 +22,7 @@ defineProps<{
   hiddenColumns: Set<string>
   allVariants: TableVariant[]
   activeVariantName: string | null
+  isActiveVariantDirty?: boolean
   isExporting?: boolean
 }>()
 
@@ -123,6 +124,7 @@ const mobileMenuOpen = ref(false)
             :hidden-columns="hiddenColumns"
             :all-variants="allVariants"
             :active-variant-name="activeVariantName"
+            :is-active-variant-dirty="isActiveVariantDirty"
             @reset-to-default="emit('reset-to-default')"
             @toggle-column="(key, visible) => emit('toggle-column', key, visible)"
             @save-variant="(name) => emit('save-variant', name)"

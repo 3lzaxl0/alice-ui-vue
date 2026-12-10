@@ -308,3 +308,62 @@ Este archivo registra mejoras, nuevas props y correcciones realizadas en los com
   4. **Conexión de la prop `persistence` en `AliceSidebar` y sincronización en vivo entre pestañas**:
      - `Sidebar.vue` ahora respeta `props.persistence` antes de leer o guardar `alice-sidebar-pinned`.
      - `useTheme.ts` y `Sidebar.vue` se suscriben al evento `storage` mediante `aliceStorage.subscribe(...)`, sincronizando al instante cambios de tema claro/oscuro/sistema, color primario y fijación del sidebar entre todas las pestañas abiertas.
+
+---
+
+## 15. `AliceTable` (`Table.variants.ts`, `TableBody.vue`, `useVirtualScroll.ts`, `Table.vue`) — Contraste Zebra/Hover en modo claro y eliminación de parpadeos y filas en blanco en Virtual Scroll
+
+- **Archivos modificados**:
+  - `components/Table/Table.variants.ts`
+  - `components/Table/TableBody.vue`
+  - `components/Table/composables/useVirtualScroll.ts`
+  - `components/Table/Table.vue`
+  - `components/Table/Table.meta.ts`
+  - `components/Table/TableVariantsMenu.vue`
+- **Problemas detectados y resueltos**:
+  1. **Bajo contraste de filas zebra y hover en modo claro (`Table.variants.ts`)**:
+     - `bg-slate-50` (`#f8fafc`) sobre `bg-white` (`#ffffff`) tenía solo ~2% de diferencia lumínica, haciéndolo casi invisible en monitores de oficina, y `hover:bg-primary-50` tenía casi la misma luminosidad que `slate-50`.
+     - Se actualizó la escala opaca (requerida para celdas `sticky` / `frozen`) en modo claro a: `bg-white` (par) → `bg-slate-100` (impar zebra) → `hover:bg-primary-100` / `group-hover:bg-primary-100` (hover adaptable al color primario activo) → `!bg-primary-200` (seleccionada), conservando intacta la escala de modo oscuro (`slate-950` / `slate-900` / `slate-800`) y mejorando los bordes divisorios (`border-slate-200/70`).
+  2. **Parpadeo del fondo zebra al hacer scroll (`TableBody.vue` + `Table.variants.ts`)**:
+     - Cuando una tabla no definía `isKey: true` en ninguna columna, `getItemKey(item)` devolvía el objeto crudo y `String(getItemKey(entry.item))` generaba la clave duplicada `"[object Object]"` para **todas las filas**. Al desplazar 1 fila en virtual scroll, Vue reutilizaba el mismo nodo `<tr>` cambiando `isEvenIndex` de par a impar y `transition-colors duration-150` animaba durante 150ms el cambio de blanco a gris en toda la tabla.
+     - Ahora `resolveRenderKey` en `TableBody.vue` incorpora siempre `entry.dataIndex` (nunca `"[object Object]"`), garantizando que una fila par jamás se recicle sobre una impar, y se eliminó `transition-colors duration-150` en `row`/`cell`.
+  3. **Filas en blanco hasta hacer scroll o tras redimensionar (`useVirtualScroll.ts` + `Table.vue`)**:
+     - **`scrollTop` fuera de rango**: Si el usuario bajaba el scroll y luego filtraba un conjunto con menos filas, `scrollTop` quedaba mayor que el nuevo alto total (`startIndex >= count`), dejando `virtualData = []` hasta hacer scroll manual. Ahora `virtualState` acota `effectiveScrollTop` a `maxScrollTop` y reconcilia `el.scrollTop` cuando cambian los datos o `rowHeight`.
+     - **Medición `clientHeight = 0` en `<KeepAlive>` / pestañas ocultas**: `ResizeObserver` escribía `0` en `viewportHeight` cuando la tabla quedaba oculta, dejando `visibleCount = 0`. Ahora `updateViewport` ignora alturas `<= 0` y re-sincroniza en `onActivated`.
+     - **Virtualización indebida en `mode="fixed"` sin `visibleRows`**: En tablas que crecen con el scroll de la página (sin contenedor vertical propio), `isVirtual` ahora se desactiva automáticamente (`hasBoundedViewport = false`) para evitar espaciadores `paddingBottom` en blanco.
+     - **`contain: 'strict'` → `contain: 'layout paint'` y `buffer` `1` → `6`**: Evita que `size` containment colapse el viewport a `0px` durante transiciones flex/resize y amplía el colchón de filas pre-renderizadas de 1 (`40px`) a 6 (`240px`) para absorber giros rápidos de rueda o trackpad.
+
+---
+
+## 16. `AliceTable` — Corrección TDZ `isFullscreen`, mejoras en Vistas Guardadas (`sort` persistente, indicador `"Modificado"`, bloqueo de última columna) y optimizaciones de rendimiento/visuales
+
+- **Archivos creados / modificados**:
+  - `alice.css` (`--color-alice-table-hover-dark`, `--color-alice-table-selected-dark`)
+  - `types.ts` (`TableState.sortColumn`, `TableState.sortDirection`)
+  - `components/Table/tableInjection.ts` (`TABLE_LAYOUT_VERSION_KEY`)
+  - `components/Table/Table.variants.ts` (`selectionCell`, `frozenShadowLeft`, `frozenShadowRight`, hover/selección oscura con `primary`)
+  - `components/Table/Table.vue`
+  - `components/Table/composables/useTableState.ts`
+  - `components/Table/composables/useTableColumns.ts`
+  - `components/Table/composables/useVirtualScroll.ts`
+  - `components/Table/TableToolbar.vue`
+  - `components/Table/TableVariantsMenu.vue`
+  - `components/Table/TableCellText.vue`
+  - `components/Table/TableHeader.vue`
+  - `components/Table/TableHeaderCell.vue`
+  - `components/Table/TableBody.vue`
+  - `components/Table/TableRow.vue`
+  - `components/Table/TableFooter.vue`
+- **Descripción**:
+  1. **Corrección de `ReferenceError: Cannot access 'isFullscreen' before initialization` (`Table.vue` + `Table.variants.ts`)**:
+     - `isFullscreen`, `tableContainer`, `isMobile` y `layoutVersion` se declararon al inicio de `<script setup>` antes de invocar `useVirtualScroll` (cuyo `watch(..., { immediate: true })` evaluaba `hasBoundedViewport` síncronamente).
+     - Se restauró `tableVariants.selectionCell` para cabeceras con `selectionType !== 'none'`.
+  2. **Mejoras en Vistas y Configuración (`useTableState.ts`, `useTableColumns.ts`, `TableVariantsMenu.vue`)**:
+     - **Persistencia de ordenamiento (`sortColumn` y `sortDirection`)**: El estado de la tabla y las vistas guardadas ahora persisten y restauran el ordenamiento activo, mientras que `resetToDefault()` restablece el `defaultSort` definido por código (o `null`).
+     - **Indicador de vista modificada (`isActiveVariantDirty`)**: Cuando la configuración activa (anchos, orden, visibilidad, agregaciones de pie o sort) difiere de la vista seleccionada, `TableVariantsMenu.vue` muestra el distintivo `"Modificado"` junto a la vista activa y resalta el botón `"Actualizar vista actual"`.
+     - **Protección de última columna visible**: `toggleColumnVisibility`, `restoreState` y `TableVariantsMenu.vue` impiden desmarcar la última columna visible (además de calcular `stickyOffsets` y `stickyRightOffsets` sobre `finalVisibleColumns`).
+  3. **Optimizaciones de rendimiento y visuales**:
+     - **Señal compartida `TABLE_LAYOUT_VERSION_KEY` en lugar de 1 `ResizeObserver` por celda**: `TableCellText.vue` eliminó la creación de cientos de `ResizeObserver` individuales y cancela `requestAnimationFrame` pendientes al desmontarse; ahora re-evalúa truncamiento mediante una única señal reactiva emitida por `Table.vue` ante cambios de viewport o columnas.
+     - **Sombras laterales dinámicas en bordes `frozen` / `frozenRight`**: `useVirtualScroll.ts` detecta `isScrolledLeft` / `isScrolledRight` dentro del mismo `requestAnimationFrame` del scroll y proyecta una sombra lateral sutil únicamente en la última columna fija izquierda y la primera columna fija derecha (cabecera simple/agrupada, filas y pie) mientras exista desplazamiento horizontal.
+     - **Scroll pasivo (`@scroll.passive`)**: El contenedor `scrollViewport` usa `@scroll.passive="handleScroll"` para no bloquear el compositor del navegador a 60/120Hz.
+     - **Concordancia `primary` en hover y selección de modo oscuro (`alice.css` + `Table.variants.ts`)**: Manteniendo las zebras neutras (`slate-950` / `slate-900`, igual que `white` / `slate-100` en claro), el hover y la selección en modo oscuro ahora usan mezclas 100% opacas con `--alice-primary-500` (`color-mix(in srgb, var(--alice-primary-500) 18%, #0f172a)` y `30%`), adaptándose al color de tema elegido sin perder opacidad en columnas `frozen`.

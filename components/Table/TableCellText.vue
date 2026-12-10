@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
+import { ref, computed, inject, onMounted, onBeforeUnmount, watch } from 'vue'
 import { Eye } from 'lucide-vue-next'
 import AliceButton from '../Button/Button.vue'
+import { TABLE_LAYOUT_VERSION_KEY } from './tableInjection'
 
 defineOptions({ name: 'TableCellText' })
 
@@ -24,6 +25,7 @@ const emit = defineEmits<{
 
 const spanRef = ref<HTMLElement | null>(null)
 const isTruncated = ref(false)
+const layoutVersion = inject(TABLE_LAYOUT_VERSION_KEY, null)
 
 const maxLines = computed(() => Math.max(1, Math.floor((props.rowHeight - 8) / 16)))
 
@@ -47,27 +49,45 @@ function checkTruncation() {
   }
 }
 
-// Double-RAF: first frame = style applied, second frame = layout committed + painted
-function checkTruncationDeferred() {
-  requestAnimationFrame(() => {
-    requestAnimationFrame(checkTruncation)
-  })
+let rafOuter = 0
+let rafInner = 0
+
+function cancelPendingRaf() {
+  if (rafOuter) {
+    cancelAnimationFrame(rafOuter)
+    rafOuter = 0
+  }
+  if (rafInner) {
+    cancelAnimationFrame(rafInner)
+    rafInner = 0
+  }
 }
 
-let ro: ResizeObserver | null = null
+// Double-RAF: first frame = style applied, second frame = layout committed + painted
+function checkTruncationDeferred() {
+  cancelPendingRaf()
+  rafOuter = requestAnimationFrame(() => {
+    rafOuter = 0
+    rafInner = requestAnimationFrame(() => {
+      rafInner = 0
+      checkTruncation()
+    })
+  })
+}
 
 onMounted(() => {
   // Defer initial check so table-layout:fixed has committed column widths
   checkTruncationDeferred()
-  if (spanRef.value?.parentElement) {
-    ro = new ResizeObserver(checkTruncation)
-    ro.observe(spanRef.value.parentElement)
-  }
 })
 
-onUnmounted(() => ro?.disconnect())
+onBeforeUnmount(() => {
+  cancelPendingRaf()
+})
 
-watch(() => [props.text, props.wrap, props.rowHeight], checkTruncationDeferred)
+watch(
+  () => [props.text, props.wrap, props.rowHeight, layoutVersion?.value],
+  checkTruncationDeferred,
+)
 </script>
 
 <template>

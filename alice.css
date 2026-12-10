@@ -90,6 +90,10 @@
 
   /* Sizing Tokens */
   --spacing-alice-input-height: 42px;
+
+  /* Opaque Dark Table Interactive Surfaces (100% opaque for sticky/frozen cells) */
+  --color-alice-table-hover-dark: color-mix(in srgb, var(--alice-primary-500) 18%, #0f172a);
+  --color-alice-table-selected-dark: color-mix(in srgb, var(--alice-primary-500) 30%, #0f172a);
 }
 
 @layer base {

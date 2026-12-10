@@ -1,19 +1,33 @@
-import { ref, computed, shallowRef, watch, onMounted, onUnmounted, type Ref } from 'vue'
+import {
+  ref,
+  computed,
+  shallowRef,
+  watch,
+  nextTick,
+  onMounted,
+  onActivated,
+  onUnmounted,
+  type Ref,
+} from 'vue'
 
 export function useVirtualScroll<T>(
   processedData: Ref<T[]>,
-  mode: Ref<'auto' | 'fixed'>,
+  hasBoundedViewport: Ref<boolean>,
   pagination: Ref<boolean>,
   rowHeight: Ref<number>,
   buffer: Ref<number>,
 ) {
   const scrollTop = ref(0)
   const viewportHeight = ref(600)
+  const viewportWidth = ref(0)
+  const isScrolledLeft = ref(false)
+  const isScrolledRight = ref(false)
   const scrollViewport = ref<HTMLElement | null>(null)
 
-  // Virtual scroll is active whenever pagination is off, regardless of mode.
-  // In 'fixed' mode the viewport scrolls inside its explicit-height container.
-  const isVirtual = computed(() => !pagination.value)
+  // Virtual scroll is ONLY active when pagination is off AND the table's scrollViewport
+  // itself has a bounded vertical height (mode="auto", visibleRows, or fullscreen).
+  // In unbounded mode="fixed" tables inside page scroll, scrollViewport never scrolls vertically.
+  const isVirtual = computed(() => !pagination.value && hasBoundedViewport.value)
 
   const virtualState = computed(() => {
     const count = processedData.value.length
@@ -27,13 +41,17 @@ export function useVirtualScroll<T>(
       }
     }
 
-    const rh = rowHeight.value
-    const vh = viewportHeight.value
-    const st = scrollTop.value
-    const buf = buffer.value
+    const rh = Math.max(1, rowHeight.value)
+    const vh = Math.max(rh, viewportHeight.value)
+    const buf = Math.max(1, buffer.value)
+
+    // Clamp scrollTop against total content height so shrinking datasets (e.g. filtering)
+    // never produce startIndex >= count (blank rows until manual scroll).
+    const maxScrollTop = Math.max(0, count * rh - vh)
+    const effectiveScrollTop = Math.min(Math.max(0, scrollTop.value), maxScrollTop)
 
     const visibleCount = Math.ceil(vh / rh)
-    const rawStart = Math.floor(st / rh)
+    const rawStart = Math.floor(effectiveScrollTop / rh)
     const startIndex = Math.max(0, rawStart - buf)
     const endIndex = Math.min(count, rawStart + visibleCount + buf)
 
@@ -48,24 +66,45 @@ export function useVirtualScroll<T>(
   // Use shallowRef + manual slice to avoid deep reactive overhead on large arrays
   const virtualData = shallowRef<T[]>([])
 
-  watch(
-    virtualState,
-    (state) => {
-      virtualData.value = processedData.value.slice(state.startIndex, state.endIndex)
-    },
-    { immediate: true },
-  )
+  function syncSlice() {
+    const state = virtualState.value
+    virtualData.value = processedData.value.slice(state.startIndex, state.endIndex)
+  }
 
-  // Also recompute when data changes
-  watch(processedData, () => {
-    virtualData.value = processedData.value.slice(
-      virtualState.value.startIndex,
-      virtualState.value.endIndex,
-    )
+  watch(virtualState, syncSlice, { immediate: true })
+
+  // Recompute slice & reconcile DOM scrollTop when data or rowHeight changes
+  watch([processedData, rowHeight, isVirtual], () => {
+    nextTick(() => {
+      updateViewport()
+      const el = scrollViewport.value
+      if (el) {
+        const count = processedData.value.length
+        const rh = Math.max(1, rowHeight.value)
+        const maxScrollTop = Math.max(0, count * rh - viewportHeight.value)
+        if (el.scrollTop > maxScrollTop) {
+          el.scrollTop = maxScrollTop
+        }
+        scrollTop.value = el.scrollTop
+      }
+      syncSlice()
+    })
   })
 
-  // RAF-throttled scroll with passive listener for maximum smoothness
+  // RAF-throttled scroll handler for smooth 60/120fps scrolling
   let ticking = false
+
+  function updateHorizontalScroll(el: HTMLElement | null = scrollViewport.value) {
+    if (!el) return
+    const cw = el.clientWidth
+    const sw = el.scrollWidth
+    const sl = el.scrollLeft
+    if (cw > 0) {
+      viewportWidth.value = cw
+    }
+    isScrolledLeft.value = sl > 1
+    isScrolledRight.value = cw > 0 && sl + cw < sw - 2
+  }
 
   function handleScroll(e: Event) {
     const target = e.target as HTMLElement
@@ -73,34 +112,56 @@ export function useVirtualScroll<T>(
       ticking = true
       requestAnimationFrame(() => {
         scrollTop.value = target.scrollTop
+        updateHorizontalScroll(target)
         ticking = false
       })
     }
   }
 
   const updateViewport = () => {
-    if (scrollViewport.value) {
-      viewportHeight.value = scrollViewport.value.clientHeight
+    const el = scrollViewport.value
+    if (!el) return
+    const h = el.clientHeight
+    // Ignore 0px measurements emitted when inside inactive <KeepAlive> or `display: none` tabs
+    if (h > 0) {
+      viewportHeight.value = h
+    }
+    updateHorizontalScroll(el)
+  }
+
+  let resizeObserver: ResizeObserver | null = null
+
+  function attachObserver(el: HTMLElement | null) {
+    resizeObserver?.disconnect()
+    resizeObserver = null
+    if (!el) return
+
+    updateViewport()
+    scrollTop.value = el.scrollTop
+
+    resizeObserver = new ResizeObserver(() => {
+      updateViewport()
+      scrollTop.value = el.scrollTop
+    })
+    resizeObserver.observe(el)
+    const tableEl = el.querySelector('table')
+    if (tableEl) {
+      resizeObserver.observe(tableEl)
     }
   }
 
-  // ResizeObserver watches the viewport element directly.
-  // This fires whenever the viewport changes size: fullscreen toggle, flex layout
-  // reflows, mobile fixed-height mode, sidebar collapse, etc.
-  // Much more reliable than window 'resize' alone.
-  let resizeObserver: ResizeObserver | null = null
-
   onMounted(() => {
-    updateViewport()
+    attachObserver(scrollViewport.value)
+  })
 
-    if (scrollViewport.value) {
-      scrollTop.value = scrollViewport.value.scrollTop
-
-      resizeObserver = new ResizeObserver(() => {
-        updateViewport()
-      })
-      resizeObserver.observe(scrollViewport.value)
-    }
+  onActivated(() => {
+    nextTick(() => {
+      updateViewport()
+      if (scrollViewport.value) {
+        scrollTop.value = scrollViewport.value.scrollTop
+      }
+      syncSlice()
+    })
   })
 
   onUnmounted(() => {
@@ -110,24 +171,21 @@ export function useVirtualScroll<T>(
 
   // Re-attach observer if the viewport ref changes (e.g. Teleport to body for fullscreen)
   watch(scrollViewport, (el) => {
-    resizeObserver?.disconnect()
-    if (el) {
-      updateViewport()
-      resizeObserver = new ResizeObserver(() => {
-        updateViewport()
-      })
-      resizeObserver.observe(el)
-    }
+    attachObserver(el)
   })
 
   return {
     scrollViewport,
     scrollTop,
     viewportHeight,
+    viewportWidth,
+    isScrolledLeft,
+    isScrolledRight,
     virtualState,
     virtualData,
     isVirtual,
     handleScroll,
     updateViewport,
+    updateHorizontalScroll,
   }
 }

@@ -23,6 +23,8 @@ defineProps<{
   stickyRightOffsets: Record<string, string>
   draggingColumnKey: string | null
   divided: boolean
+  shadowLeft?: boolean
+  shadowRight?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -40,15 +42,17 @@ const emit = defineEmits<{
 <template>
   <th
     :rowspan="rowspan && rowspan > 1 ? rowspan : undefined"
-    :class="
+    :class="[
       tableVariants.headerCell({
         sortable: col.sortable !== false,
         frozen: !!col.frozen,
         frozenRight: !!col.frozenRight,
         dragging: draggingColumnKey === String(col.key),
         divided,
-      })
-    "
+      }),
+      shadowLeft ? tableVariants.frozenShadowLeft : '',
+      shadowRight ? tableVariants.frozenShadowRight : '',
+    ]"
     :style="{
       width: columnWidths[String(col.key)] || col.width,
       minWidth: col.minWidth,

@@ -1,11 +1,12 @@
 <script setup lang="ts" generic="T">
-import { toRef, ref, computed, watch, onMounted, onUnmounted } from 'vue'
+import { toRef, ref, computed, watch, provide, nextTick, onMounted, onUnmounted } from 'vue'
 
 import TableToolbar from './TableToolbar.vue'
 import TableHeader from './TableHeader.vue'
 import TableBody from './TableBody.vue'
 import TableFooter from './TableFooter.vue'
 import TablePagination from './TablePagination.vue'
+import { TABLE_LAYOUT_VERSION_KEY } from './tableInjection'
 
 // Imports from Types and Composables
 import type { Column, TableVariant } from '../../types'
@@ -56,7 +57,7 @@ const props = withDefaults(defineProps<Props<T>>(), {
   mode: 'fixed',
   itemsPerPage: 10,
   rowHeight: undefined,
-  buffer: 1,
+  buffer: 6,
   selectionType: 'none',
   selected: () => [],
   striped: true,
@@ -78,6 +79,21 @@ const emit = defineEmits<{
   (e: 'update:selected', selected: T[]): void
   (e: 'selection-change', selected: T[]): void
 }>()
+
+/* -------------------------------------------------------------------------- */
+/*                                 BASE STATE                                 */
+/* -------------------------------------------------------------------------- */
+// Declared above all composables so synchronous `{ immediate: true }` watchers
+// (such as `useVirtualScroll` -> `hasBoundedViewport`) never hit TDZ errors.
+const tableContainer = ref<HTMLElement | null>(null)
+const isFullscreen = ref(false)
+const isMobile = ref(false)
+const layoutVersion = ref(0)
+provide(TABLE_LAYOUT_VERSION_KEY, layoutVersion)
+
+const updateIsMobile = () => {
+  isMobile.value = window.innerWidth < 1024 // Follows lg breakpoint
+}
 
 /* -------------------------------------------------------------------------- */
 /*                                COMPOSABLES                                 */
@@ -183,6 +199,7 @@ const {
   resetToDefault,
   allVariants,
   activeVariantName,
+  isActiveVariantDirty,
 } = useTableState(
   toRef(props, 'tableId'),
   columnWidths,
@@ -191,6 +208,8 @@ const {
   footerOperations,
   toRef(props, 'variants'),
   toRef(props, 'columns'),
+  currentSortColumn,
+  currentSortDirection,
 )
 
 // 4.5 Row Grouping & Effective Row Height (auto-adjusts for wrapped columns)
@@ -207,13 +226,68 @@ const { renderRows, toggleGroup } = useTableGroups(
   toRef(props, 'collapsibleGroups'),
 )
 
-// 5. Virtual Scroll
-const { scrollViewport, virtualState, virtualData, isVirtual, handleScroll } = useVirtualScroll(
+// 5. Virtual Scroll (active only when scrollViewport itself has a bounded vertical height)
+const hasBoundedViewport = computed(
+  () => isFullscreen.value || Boolean(props.visibleRows) || props.mode === 'auto',
+)
+
+const {
+  scrollViewport,
+  viewportHeight,
+  viewportWidth,
+  isScrolledLeft,
+  isScrolledRight,
+  virtualState,
+  virtualData,
+  isVirtual,
+  handleScroll,
+  updateHorizontalScroll,
+} = useVirtualScroll(
   renderRows,
-  toRef(props, 'mode'),
+  hasBoundedViewport,
   toRef(props, 'pagination'),
   effectiveRowHeight,
   toRef(props, 'buffer'),
+)
+
+// Shared layout resize signal for TableCellText (eliminates per-cell ResizeObserver instances)
+watch(
+  [viewportWidth, viewportHeight, columnWidths, orderedColumnKeys, hiddenColumns],
+  () => {
+    layoutVersion.value++
+    nextTick(() => updateHorizontalScroll())
+  },
+  { deep: true },
+)
+
+// Sticky boundary keys for lateral scroll shadows
+const lastFrozenLeftKey = computed<string | null>(() => {
+  let last: string | null = null
+  for (const col of visibleColumns.value) {
+    if (col.frozen) {
+      last = String(col.key)
+    }
+  }
+  if (!last && props.selectionType !== 'none') {
+    return '__selection__'
+  }
+  return last
+})
+
+const firstFrozenRightKey = computed<string | null>(() => {
+  for (const col of visibleColumns.value) {
+    if (col.frozenRight) {
+      return String(col.key)
+    }
+  }
+  return null
+})
+
+const shadowLeftKey = computed<string | null>(() =>
+  isScrolledLeft.value ? lastFrozenLeftKey.value : null,
+)
+const shadowRightKey = computed<string | null>(() =>
+  isScrolledRight.value ? firstFrozenRightKey.value : null,
 )
 
 // 6. Export Logic
@@ -260,9 +334,6 @@ const handleExport = async () => {
 /* -------------------------------------------------------------------------- */
 /*                                    STATE                                   */
 /* -------------------------------------------------------------------------- */
-const tableContainer = ref<HTMLElement | null>(null)
-const isFullscreen = ref(false)
-
 // View Transition Helper
 const transitionId = computed(() =>
   props.tableId ? `alice-table-${props.tableId}` : 'alice-table-default',
@@ -299,12 +370,6 @@ const tableComputedStyle = computed(() => {
 /* -------------------------------------------------------------------------- */
 /*                                RESPONSIVENESS                              */
 /* -------------------------------------------------------------------------- */
-const isMobile = ref(false)
-
-const updateIsMobile = () => {
-  isMobile.value = window.innerWidth < 1024 // Follows lg breakpoint
-}
-
 onMounted(() => {
   updateIsMobile()
   window.addEventListener('resize', updateIsMobile)
@@ -334,7 +399,9 @@ const viewportStyle = computed(() => {
   }
 
   if (isFixedMode.value || props.mode === 'auto') {
-    style.contain = 'strict'
+    // Use `layout paint` instead of `strict`: `strict` enables `size` containment,
+    // which can collapse flex scroll viewports to 0px during resize / layout transitions.
+    style.contain = 'layout paint'
   }
 
   if (isFixedMode.value) {
@@ -424,7 +491,11 @@ const handleUpdateActiveVariant = () => {
   }
 }
 
-// Emit filter change for external use
+// Emit sort & filter changes for external use
+watch([currentSortColumn, currentSortDirection], ([column, direction]) => {
+  emit('sort-change', { column, direction })
+})
+
 watch(
   activeFilters,
   (newFilters) => {
@@ -468,6 +539,7 @@ defineExpose({
         :hidden-columns="hiddenColumns"
         :all-variants="allVariants"
         :active-variant-name="activeVariantName"
+        :is-active-variant-dirty="isActiveVariantDirty"
         :is-exporting="isExporting"
         @toggle-fullscreen="toggleFullscreen"
         @export="handleExport"
@@ -493,7 +565,7 @@ defineExpose({
         class="overflow-auto custom-scrollbar relative alice-smooth-scroll"
         :class="[!pagination ? 'rounded-b-xl' : '', !isFixedMode ? 'flex-1 min-h-0' : '']"
         :style="viewportStyle"
-        @scroll="handleScroll"
+        @scroll.passive="handleScroll"
       >
         <!-- Modern Vertical Drop Indicator (Managed Natively) -->
         <transition name="alice-fade">
@@ -557,6 +629,8 @@ defineExpose({
             :sticky-right-offsets="stickyRightOffsets"
             :dragging-column-key="draggingColumnKey"
             :show-dividers="showDividers"
+            :shadow-left-key="shadowLeftKey"
+            :shadow-right-key="shadowRightKey"
             @toggle-select-all="toggleSelectAll"
             @sort="(key: string) => handleSort(key, true)"
             @filter-toggle="toggleFilter"
@@ -588,6 +662,8 @@ defineExpose({
             :show-dividers="showDividers"
             :collapsible-groups="collapsibleGroups"
             :wrap="wrap"
+            :shadow-left-key="shadowLeftKey"
+            :shadow-right-key="shadowRightKey"
             @toggle-selection="toggleSelection as any"
             @selection-drag-start="handleSelectionDragStart"
             @selection-drag-hover="handleSelectionDragHover"
@@ -607,6 +683,8 @@ defineExpose({
             :sticky-right-offsets="stickyRightOffsets"
             :column-widths="columnWidths"
             :show-dividers="showDividers"
+            :shadow-left-key="shadowLeftKey"
+            :shadow-right-key="shadowRightKey"
             v-model:footer-operations="footerOperations"
           />
         </table>

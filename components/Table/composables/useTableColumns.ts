@@ -91,11 +91,24 @@ export function useTableColumns<T>(
     { immediate: true },
   )
 
-  const visibleColumns = computed(() => {
+  const hiddenColumns = ref<Set<string>>(new Set())
+
+  // Initialize hidden columns from props
+  watch(
+    columns,
+    (cols) => {
+      cols.forEach((c) => {
+        if (c.hidden) hiddenColumns.value.add(String(c.key))
+      })
+    },
+    { immediate: true },
+  )
+
+  const finalVisibleColumns = computed(() => {
     const colMap = new Map(columns.value.map((c) => [String(c.key), c]))
     return orderedColumnKeys.value
       .map((key) => colMap.get(key))
-      .filter((c): c is Column<T> => !!c && !c.hidden) // Filter out hidden columns
+      .filter((c): c is Column<T> => !!c && !hiddenColumns.value.has(String(c.key)))
   })
 
   function handleDragStart(e: DragEvent, columnKey: string) {
@@ -185,7 +198,7 @@ export function useTableColumns<T>(
       currentOffset += 48 // Hardcoded width of selection column
     }
 
-    for (const col of visibleColumns.value) {
+    for (const col of finalVisibleColumns.value) {
       if (col.frozen) {
         offsets[String(col.key)] = `${currentOffset}px`
         const wStr = columnWidths.value[String(col.key)] || col.width || '150px'
@@ -201,8 +214,8 @@ export function useTableColumns<T>(
     let currentOffset = 0 // px from the right edge
 
     // Iterate backwards through visible columns
-    for (let i = visibleColumns.value.length - 1; i >= 0; i--) {
-      const col = visibleColumns.value[i]
+    for (let i = finalVisibleColumns.value.length - 1; i >= 0; i--) {
+      const col = finalVisibleColumns.value[i]
       if (!col) continue
       
       if (col.frozenRight) {
@@ -215,33 +228,17 @@ export function useTableColumns<T>(
     return offsets
   })
 
-  const hiddenColumns = ref<Set<string>>(new Set())
-
-  // Initialize hidden columns from props
-  watch(
-    columns,
-    (cols) => {
-      cols.forEach((c) => {
-        if (c.hidden) hiddenColumns.value.add(String(c.key))
-      })
-    },
-    { immediate: true },
-  )
-
-  // Override visibleColumns logic to use hiddenColumns set
-  const finalVisibleColumns = computed(() => {
-    const colMap = new Map(columns.value.map((c) => [String(c.key), c]))
-    return orderedColumnKeys.value
-      .map((key) => colMap.get(key))
-      .filter((c): c is Column<T> => !!c && !hiddenColumns.value.has(String(c.key)))
-  })
-
   function toggleColumnVisibility(key: string, visible: boolean) {
     if (visible) {
       hiddenColumns.value.delete(key)
-    } else {
-      hiddenColumns.value.add(key)
+      return
     }
+    // Never allow hiding the last remaining visible column
+    const currentlyVisible = finalVisibleColumns.value
+    if (currentlyVisible.length <= 1 && currentlyVisible.some((c) => String(c.key) === key)) {
+      return
+    }
+    hiddenColumns.value.add(key)
   }
 
   return {

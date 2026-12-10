@@ -18,6 +18,8 @@ export interface TableState {
   hiddenColumns: string[]
   footerOperations?: Record<string, string>
   activeVariantName?: string | null
+  sortColumn?: string | null
+  sortDirection?: 'asc' | 'desc' | null
 }
 
 export interface TableVariant {

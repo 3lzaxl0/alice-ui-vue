@@ -24,6 +24,8 @@ const props = defineProps<{
   stickyRightOffsets: Record<string, string>
   draggingColumnKey: string | null
   showDividers: boolean
+  shadowLeftKey?: string | null
+  shadowRightKey?: string | null
 }>()
 
 const emit = defineEmits<{
@@ -126,6 +128,18 @@ function getGroupRightOffset(cols: Column<T>[]): string | undefined {
   return last ? props.stickyRightOffsets[String(last.key)] : undefined
 }
 
+function isGroupShadowLeft(cols: Column<T>[]): boolean {
+  if (!props.shadowLeftKey) return false
+  const last = cols[cols.length - 1]
+  return !!last && String(last.key) === props.shadowLeftKey
+}
+
+function isGroupShadowRight(cols: Column<T>[]): boolean {
+  if (!props.shadowRightKey) return false
+  const first = cols[0]
+  return !!first && String(first.key) === props.shadowRightKey
+}
+
 function getOptionsForColumn(col: Column<T>) {
   if (col.filterOptions && col.filterOptions.length > 0) {
     return col.filterOptions
@@ -163,8 +177,10 @@ function getOptionsForColumn(col: Column<T>) {
         <th
           v-if="selectionType !== 'none'"
           :rowspan="2"
-          :class="tableVariants.selectionCell"
-          class="bg-gray-50 dark:bg-slate-950"
+          :class="[
+            tableVariants.selectionCell,
+            shadowLeftKey === '__selection__' ? tableVariants.frozenShadowLeft : '',
+          ]"
         >
           <AliceCheckbox
             v-if="selectionType === 'multiple'"
@@ -189,6 +205,8 @@ function getOptionsForColumn(col: Column<T>) {
             :sticky-right-offsets="stickyRightOffsets"
             :dragging-column-key="draggingColumnKey"
             :divided="showDividers || groupBoundaryKeys.has(String(item.col.key))"
+            :shadow-left="String(item.col.key) === shadowLeftKey"
+            :shadow-right="String(item.col.key) === shadowRightKey"
             @sort="emit('sort', $event)"
             @filter-toggle="emit('filter-toggle', $event)"
             @filter-apply="(key, val) => emit('filter-apply', key, val)"
@@ -202,12 +220,16 @@ function getOptionsForColumn(col: Column<T>) {
           <th
             v-else
             :colspan="item.cols.length"
-            :class="
+            :class="[
               tableVariants.groupHeaderCell({
                 frozen: item.frozen,
                 frozenRight: item.frozenRight,
-              })
-            "
+              }),
+              item.frozen && isGroupShadowLeft(item.cols) ? tableVariants.frozenShadowLeft : '',
+              item.frozenRight && isGroupShadowRight(item.cols)
+                ? tableVariants.frozenShadowRight
+                : '',
+            ]"
             :style="{
               left: item.frozen ? getGroupLeftOffset(item.cols) : undefined,
               right: item.frozenRight ? getGroupRightOffset(item.cols) : undefined,
@@ -237,6 +259,8 @@ function getOptionsForColumn(col: Column<T>) {
           :sticky-right-offsets="stickyRightOffsets"
           :dragging-column-key="draggingColumnKey"
           :divided="showDividers || groupBoundaryKeys.has(String(col.key))"
+          :shadow-left="String(col.key) === shadowLeftKey"
+          :shadow-right="String(col.key) === shadowRightKey"
           @sort="emit('sort', $event)"
           @filter-toggle="emit('filter-toggle', $event)"
           @filter-apply="(key, val) => emit('filter-apply', key, val)"
@@ -254,8 +278,10 @@ function getOptionsForColumn(col: Column<T>) {
       <th
         v-if="selectionType !== 'none'"
         key="selection-header"
-        :class="tableVariants.selectionCell"
-        class="bg-gray-50 dark:bg-slate-950"
+        :class="[
+          tableVariants.selectionCell,
+          shadowLeftKey === '__selection__' ? tableVariants.frozenShadowLeft : '',
+        ]"
       >
         <AliceCheckbox
           v-if="selectionType === 'multiple'"
@@ -279,6 +305,8 @@ function getOptionsForColumn(col: Column<T>) {
         :sticky-right-offsets="stickyRightOffsets"
         :dragging-column-key="draggingColumnKey"
         :divided="showDividers"
+        :shadow-left="String(col.key) === shadowLeftKey"
+        :shadow-right="String(col.key) === shadowRightKey"
         @sort="emit('sort', $event)"
         @filter-toggle="emit('filter-toggle', $event)"
         @filter-apply="(key, val) => emit('filter-apply', key, val)"

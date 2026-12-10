@@ -8,7 +8,7 @@ defineOptions({
   name: 'AliceTableBody',
 })
 
-defineProps<{
+const props = defineProps<{
   loading: boolean
   processedData: T[]
   isVirtual: boolean
@@ -31,6 +31,8 @@ defineProps<{
   showDividers: boolean
   collapsibleGroups: boolean
   wrap: boolean
+  shadowLeftKey?: string | null
+  shadowRightKey?: string | null
 }>()
 
 const emit = defineEmits<{
@@ -39,6 +41,19 @@ const emit = defineEmits<{
   (e: 'selection-drag-hover', item: T): void
   (e: 'toggle-group', groupValue: string): void
 }>()
+
+function resolveRenderKey(entry: TableRenderRow<T>): string {
+  if (entry.kind === 'group-header') {
+    return entry.key
+  }
+  const rawKey = props.getItemKey(entry.item)
+  if (typeof rawKey === 'string' || typeof rawKey === 'number') {
+    return `row-${entry.dataIndex}-${rawKey}`
+  }
+  // Never fall back to String(object) ("[object Object]"), which caused duplicate
+  // Vue vnode keys and made zebra row backgrounds flicker/swap during virtual scrolling.
+  return `row-${entry.dataIndex}`
+}
 </script>
 
 <template>
@@ -82,11 +97,7 @@ const emit = defineEmits<{
     <template v-if="!loading && processedData.length > 0">
       <template
         v-for="(entry, index) in isVirtual ? virtualData : renderRows"
-        :key="
-          entry.kind === 'group-header'
-            ? entry.key
-            : String(getItemKey(entry.item as any))
-        "
+        :key="resolveRenderKey(entry)"
       >
         <tr
           v-if="entry.kind === 'group-header'"
@@ -136,6 +147,8 @@ const emit = defineEmits<{
           :dragging-column-key="draggingColumnKey"
           :show-dividers="showDividers"
           :wrap="wrap"
+          :shadow-left-key="shadowLeftKey"
+          :shadow-right-key="shadowRightKey"
           @toggle-selection="emit('toggle-selection', $event)"
           @selection-drag-start="emit('selection-drag-start', $event)"
           @selection-drag-hover="emit('selection-drag-hover', $event)"
