@@ -272,3 +272,12 @@ Este archivo registra mejoras, nuevas props y correcciones realizadas en los com
     </AliceButton>
   </template>
   ```
+
+---
+
+## 13. `AliceInput` — Nueva prop `autofocus` y método expuesto `focus()`
+
+- **Archivos modificados**:
+  - `components/Input/Input.vue`
+- **Descripción**:
+  - Se agregó la prop opcional `autofocus?: boolean` (por defecto `false`) que enfoca y selecciona el contenido del `<input>` al montarse (ideal para formularios rápidos dentro de `AlicePopover` o `AliceDialog`), además de exponer `focus(selectAll?: boolean)` mediante `defineExpose`.

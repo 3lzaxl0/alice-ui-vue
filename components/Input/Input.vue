@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, type Component } from 'vue'
+import { computed, nextTick, onMounted, ref, type Component } from 'vue'
 import { Eye, EyeOff, X, ChevronUp, ChevronDown } from 'lucide-vue-next'
 import AliceLabel from '../Label/Label.vue'
 import AliceText from '../Text/Text.vue'
@@ -36,6 +36,7 @@ interface Props {
   clearable?: boolean
   variant?: 'default' | 'success' | 'warning'
   size?: 'sm' | 'md' | 'lg'
+  autofocus?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -47,6 +48,31 @@ const props = withDefaults(defineProps<Props>(), {
   error: false,
   inputmode: 'text',
   size: 'md',
+  autofocus: false,
+})
+
+const inputRef = ref<HTMLInputElement | null>(null)
+
+function focus(selectAll = false) {
+  inputRef.value?.focus()
+  if (selectAll) {
+    inputRef.value?.select()
+  }
+}
+
+onMounted(() => {
+  if (props.autofocus && !props.disabled) {
+    nextTick(() => {
+      requestAnimationFrame(() => {
+        focus(true)
+      })
+    })
+  }
+})
+
+defineExpose({
+  focus,
+  inputRef,
 })
 
 const emit = defineEmits<{
@@ -96,6 +122,7 @@ const inputClass = computed(() => {
 
       <!-- Input -->
       <input
+        ref="inputRef"
         :id="id"
         :value="modelValue"
         :type="currentType"

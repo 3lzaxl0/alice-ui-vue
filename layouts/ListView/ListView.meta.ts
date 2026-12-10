@@ -15,6 +15,8 @@ export const listViewMeta: ComponentDoc = {
     { name: 'showDividers', type: 'boolean', default: 'false', description: 'Muestra bordes divisorios verticales entre las columnas de la tabla.' },
     { name: 'groupBy', type: 'keyof T | string', default: 'undefined', description: 'Propiedad del registro por la cual agrupar filas en secciones dentro de la tabla.' },
     { name: 'collapsibleGroups', type: 'boolean', default: 'true', description: 'Permite colapsar o expandir los grupos de filas.' },
+    { name: 'wrap', type: 'boolean', default: 'false', description: 'Habilita salto de línea multilínea en las celdas manteniendo alto fijo para scroll virtual.' },
+    { name: 'rowHeight', type: 'number', default: 'undefined', description: 'Altura de cada fila en píxeles (si se omite, hereda 40px o 56px cuando hay columnas con wrap).' },
   ],
   demoOptions: [
     { key: 'tableId', label: 'ID de Tabla', type: 'text', value: 'list-view-demo' },

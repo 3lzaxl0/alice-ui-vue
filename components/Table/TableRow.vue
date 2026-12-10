@@ -260,7 +260,7 @@ function openImagePreview(url: string, title?: string) {
                     </AliceButton>
                   </template>
                   <template #default="{ close }">
-                    <div class="flex flex-col gap-3 min-w-[220px] max-w-xs p-3">
+                    <div class="flex flex-col gap-3 min-w-55 max-w-xs p-3">
                       <div
                         class="flex items-center justify-between pb-2 border-b border-gray-100 dark:border-slate-700">
                         <AliceText variant="label" color="muted">Detalle</AliceText>

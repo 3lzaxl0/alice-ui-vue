@@ -41,7 +41,7 @@ const selectedItems = ref<Item[]>([])
 </script>
 
 <template>
-  <div class="w-full flex flex-col overflow-hidden" :class="[demoState.mode === 'auto' ? 'h-[400px]' : 'h-auto']">
+  <div class="w-full flex flex-col overflow-hidden" :class="[demoState.mode === 'auto' ? 'h-100' : 'h-auto']">
     <AliceTable
       v-bind="demoState"
       :columns="columns"

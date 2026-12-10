@@ -198,7 +198,7 @@ const hasWrapEnabled = computed(
   () => props.wrap || visibleColumns.value.some((col) => col.wrap === true),
 )
 const effectiveRowHeight = computed(
-  () => props.rowHeight ?? (hasWrapEnabled.value ? 56 : 40),
+  () => props.rowHeight ?? (hasWrapEnabled.value ? 45 : 35),
 )
 
 const { renderRows, toggleGroup } = useTableGroups(

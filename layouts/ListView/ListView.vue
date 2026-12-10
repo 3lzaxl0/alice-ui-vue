@@ -31,6 +31,8 @@ withDefaults(
     collapsibleGroups?: boolean
     /** Habilita salto de línea multilínea en las celdas manteniendo alto fijo para scroll virtual */
     wrap?: boolean
+    /** Altura de cada fila en píxeles (opcional; si se omite usa 40px o 56px con wrap) */
+    rowHeight?: number
   }>(),
   {
     loading: false,
@@ -40,6 +42,7 @@ withDefaults(
     showDividers: false,
     collapsibleGroups: true,
     wrap: false,
+    rowHeight: undefined,
   }
 )
 
@@ -78,6 +81,7 @@ function handleFilter() {
       :group-by="groupBy"
       :collapsible-groups="collapsibleGroups"
       :wrap="wrap"
+      :row-height="rowHeight"
       @update:selected="emit('update:selected', $event)"
     >
       <!-- Reenvío de slots específicos de AliceTable para acciones -->
