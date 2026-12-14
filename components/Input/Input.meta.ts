@@ -20,6 +20,7 @@ export const inputMeta: ComponentDoc = {
     { name: 'helperText', type: 'string', default: 'undefined', description: 'Texto secundario de ayuda o descripción debajo del campo.' },
     { name: 'maxlength', type: 'number', default: 'undefined', description: 'Límite máximo de caracteres permitidos.' },
     { name: 'showCounter', type: 'boolean', default: 'false', description: 'Muestra la cuenta de caracteres actuales respecto al límite.' },
+    { name: 'autofocus', type: 'boolean', default: 'false', description: 'Enfoca y selecciona automáticamente el contenido del input al montarse (ideal en Popovers o Dialogs). También expone focus(selectAll?).' },
   ],
   demoOptions: [
     { key: 'label', label: 'Label', type: 'text', value: 'Correo Electrónico' },

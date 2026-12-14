@@ -1,5 +1,5 @@
 import type { ComponentDoc } from '../../types'
-import { Calendar } from 'lucide-vue-next'
+import { Calendar, Check, X } from 'lucide-vue-next'
 
 export const iconMeta: ComponentDoc = {
   name: 'AliceIcon',
@@ -19,6 +19,7 @@ export const iconMeta: ComponentDoc = {
     { key: 'design', label: 'Design', type: 'select', options: ['soft', 'filled'], value: 'soft' },
     { key: 'size', label: 'Size', type: 'select', options: ['xs', 'sm', 'md', 'lg', 'xl'], value: 'md' },
     { key: 'radius', label: 'Radius', type: 'select', options: ['none', 'sm', 'md', 'lg', 'xl', '2xl', 'full'], value: 'xl' },
+    { key: 'strokeWidth', label: 'Stroke Width', type: 'select', options: ['1.5', '2', '2.5', '3'], value: '2' },
   ],
   codeTemplate: (opts) => {
     const attrs: string[] = []
@@ -27,6 +28,7 @@ export const iconMeta: ComponentDoc = {
     if (opts.design && opts.design !== 'soft') attrs.push(`    design="${opts.design}"`)
     if (opts.size && opts.size !== 'md') attrs.push(`    size="${opts.size}"`)
     if (opts.radius && opts.radius !== 'xl') attrs.push(`    radius="${opts.radius}"`)
+    if (opts.strokeWidth && String(opts.strokeWidth) !== '2') attrs.push(`    :stroke-width="${opts.strokeWidth}"`)
 
     const attrsStr = attrs.length > 0 ? '\n' + attrs.join('\n') + '\n  ' : ' '
 
@@ -53,10 +55,16 @@ import { Calendar } from 'lucide-vue-next'
       ],
     },
     {
-      title: 'Estilos de Presentación (design)',
+      title: 'Estilos de Presentación (design: soft vs filled) y strokeWidth',
       items: [
-        { label: 'Soft (Por defecto)', props: { icon: Calendar, variant: 'success', design: 'soft' } },
-        { label: 'Filled (Fondo sólido + ícono blanco)', props: { icon: Calendar, variant: 'success', design: 'filled' } },
+        { label: 'Soft (Por defecto)', props: { icon: Calendar, variant: 'primary', design: 'soft' } },
+        { label: 'Filled Primary', props: { icon: Calendar, variant: 'primary', design: 'filled' } },
+        { label: 'Filled Success', props: { icon: Calendar, variant: 'success', design: 'filled' } },
+        { label: 'Filled Warning', props: { icon: Calendar, variant: 'warning', design: 'filled' } },
+        { label: 'Filled Error', props: { icon: Calendar, variant: 'error', design: 'filled' } },
+        { label: 'Filled Info', props: { icon: Calendar, variant: 'info', design: 'filled' } },
+        { label: 'Check Compacto (xs + stroke 3)', props: { icon: Check, variant: 'success', design: 'filled', size: 'xs', radius: 'full', iconSize: 14, strokeWidth: 3 } },
+        { label: 'X Compacto (xs + stroke 3)', props: { icon: X, variant: 'error', design: 'filled', size: 'xs', radius: 'full', iconSize: 14, strokeWidth: 3 } },
       ],
     },
     {

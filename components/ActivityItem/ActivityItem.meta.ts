@@ -107,6 +107,34 @@ import { CheckCircle2 } from 'lucide-vue-next'
       ]
     },
     {
+      title: 'Texto Multilínea (truncate: false)',
+      wrapInCard: true,
+      items: [
+        {
+          label: 'Truncado por defecto (truncate: true)',
+          props: {
+            title: 'Observación operativa extensa registrada durante el turno de producción nocturno en línea principal',
+            subtitle: 'Hoy 08:15 • Turno Mañana',
+            variant: 'warning',
+            badgeLabel: 'Truncado',
+            badgeVariant: 'warning',
+            truncate: true,
+          },
+        },
+        {
+          label: 'Multilínea completo (truncate: false)',
+          props: {
+            title: 'Observación operativa extensa registrada durante el turno de producción nocturno en línea principal sin recorte de texto',
+            subtitle: 'Hoy 08:15 • Turno Mañana • Verificado por supervisión de planta',
+            variant: 'warning',
+            badgeLabel: 'Multilínea',
+            badgeVariant: 'warning',
+            truncate: false,
+          },
+        },
+      ],
+    },
+    {
       title: 'Estados de Carga y Visualización de Lista (con Dividers)',
       wrapInCard: true,
       items: [

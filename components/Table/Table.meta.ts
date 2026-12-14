@@ -90,14 +90,27 @@ const selectedItems = ref<Item[]>([])
         {
           label: 'Tabla con Características Completas',
           props: {
+            tableId: 'showcase-table-full',
             pagination: true,
             itemsPerPage: 5,
             striped: true,
             selectionType: 'multiple',
-            showDividers: true
-          }
-        }
-      ]
-    }
-  ]
+            showDividers: true,
+          },
+        },
+        {
+          label: 'Cabeceras Agrupadas (Column.group) + Agrupación de Filas (groupBy) + Multilínea (wrap)',
+          props: {
+            tableId: 'showcase-table-grouped',
+            useGroupedHeaders: true,
+            groupBy: 'categoria',
+            collapsibleGroups: true,
+            wrap: true,
+            showDividers: true,
+            striped: true,
+          },
+        },
+      ],
+    },
+  ],
 }

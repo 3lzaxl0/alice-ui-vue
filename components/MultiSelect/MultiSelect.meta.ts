@@ -95,6 +95,17 @@ const techOptions = [
           },
         },
         {
+          label: 'Alto Volumen — 2,000 opciones (Virtual Scroll + Búsqueda Fuzzy O(1))',
+          props: {
+            id: 'ms-stress-2000',
+            modelValue: ['emp-1', 'emp-2'],
+            placeholder: 'Buscar entre 2,000 colaboradores...',
+            searchable: true,
+            enableSelectAll: true,
+            stressCount: 2000,
+          },
+        },
+        {
           label: 'Estado de Error con Mensaje',
           props: {
             id: 'ms-3',
