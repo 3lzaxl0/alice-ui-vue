@@ -1,7 +1,8 @@
 <script setup lang="ts">
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { ref } from 'vue'
-import { AliceTable, type Column } from '@shared/alice-ui'
+import { Plus, Trash2 } from 'lucide-vue-next'
+import { AliceTable, AliceButton, AliceBadge, AliceFlex, AliceText, addAliceToast, type Column } from '@shared/alice-ui'
 
 defineProps<{ demoState: Record<string, any> }>()
 
@@ -38,10 +39,27 @@ const items = ref<Item[]>([
 ])
 
 const selectedItems = ref<Item[]>([])
+
+function notifySlot(slotName: string, message: string) {
+  addAliceToast({
+    title: `Slot ${slotName}`,
+    message,
+    type: 'info',
+  })
+}
 </script>
 
 <template>
-  <div class="w-full flex flex-col overflow-hidden" :class="[demoState.mode === 'auto' ? 'h-100' : 'h-auto']">
+  <div class="w-full flex flex-col gap-2 overflow-hidden" :class="[demoState.mode === 'auto' ? 'h-100' : 'h-auto']">
+    <AliceFlex align="center" justify="end" :wrap="true" gap="xs">
+      <AliceText variant="caption" color="muted">Reposo:</AliceText>
+      <AliceBadge label="#toolbar-actions" variant="primary" type="soft" />
+      <template v-if="demoState.selectionType && demoState.selectionType !== 'none'">
+        <AliceText variant="caption" color="muted">· Selección:</AliceText>
+        <AliceBadge label="#selection-actions" variant="warning" type="soft" />
+      </template>
+    </AliceFlex>
+
     <AliceTable
       v-bind="demoState"
       :columns="columns"
@@ -49,6 +67,31 @@ const selectedItems = ref<Item[]>([])
       v-model:selected="selectedItems"
       table-id="sandbox-table"
       :items-per-page="5"
-    />
+    >
+      <template #toolbar-actions="{ isMobile }">
+        <AliceButton
+          :size="isMobile ? 'md' : 'sm'"
+          variant="primary"
+          :icon="Plus"
+          title="Slot #toolbar-actions (toolbar en reposo)"
+          @click="notifySlot('#toolbar-actions', 'Botón inyectado en el toolbar en reposo.')"
+        >
+          Nuevo (#toolbar-actions)
+        </AliceButton>
+      </template>
+
+      <template #selection-actions="{ selected }">
+        <AliceButton
+          size="sm"
+          variant="error"
+          design="ghost"
+          :icon="Trash2"
+          title="Slot #selection-actions (toolbar al seleccionar filas)"
+          @click="notifySlot('#selection-actions', `${selected.length} registro(s) seleccionado(s).`)"
+        >
+          Eliminar ({{ selected.length }}) · #selection-actions
+        </AliceButton>
+      </template>
+    </AliceTable>
   </div>
 </template>

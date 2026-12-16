@@ -1,7 +1,8 @@
 <script setup lang="ts">
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { computed, ref } from 'vue'
-import { AliceTable, type Column } from '@shared/alice-ui'
+import { Plus, Pencil, Trash2 } from 'lucide-vue-next'
+import { AliceTable, AliceButton, AliceBadge, AliceFlex, AliceText, addAliceToast, type Column } from '@shared/alice-ui'
 
 const props = defineProps<{ stateProps: Record<string, any>, slotContent?: string, label?: string }>()
 
@@ -147,19 +148,81 @@ const items = ref<Item[]>([
 const selectedItems = ref<Item[]>([])
 
 const tableBindProps = computed(() => {
-  const { useGroupedHeaders: _unused, ...rest } = props.stateProps
+  const rest = { ...props.stateProps }
+  delete rest.useGroupedHeaders
   return rest
 })
+
+const hasSelectionEnabled = computed(
+  () => props.stateProps.selectionType && props.stateProps.selectionType !== 'none',
+)
+
+function notifySlot(slotName: string, detail: string) {
+  addAliceToast({
+    title: `Slot ${slotName}`,
+    message: detail,
+    type: 'info',
+  })
+}
 </script>
 
 <template>
-  <div class="w-full flex flex-col overflow-hidden" :class="[stateProps.mode === 'auto' ? 'h-100' : 'h-auto']">
+  <div class="w-full flex flex-col gap-2 overflow-hidden" :class="[stateProps.mode === 'auto' ? 'h-100' : 'h-auto']">
+    <AliceFlex v-if="label" justify="between" align="center" :wrap="true" gap="sm">
+      <AliceText variant="subtitle" weight="semibold">
+        {{ label }}
+      </AliceText>
+      <AliceFlex align="center" :wrap="true" gap="xs">
+        <AliceText variant="caption" color="muted">Toolbar en reposo:</AliceText>
+        <AliceBadge label="#toolbar-actions" variant="primary" type="soft" />
+        <template v-if="hasSelectionEnabled">
+          <AliceText variant="caption" color="muted">· Al seleccionar:</AliceText>
+          <AliceBadge label="#selection-actions" variant="warning" type="soft" />
+        </template>
+      </AliceFlex>
+    </AliceFlex>
+
     <AliceTable
       v-bind="tableBindProps"
       :columns="columns"
       :data="items"
       v-model:selected="selectedItems"
       :table-id="stateProps.tableId || 'showcase-table'"
-    />
+    >
+      <template #toolbar-actions="{ isMobile }">
+        <AliceButton
+          :size="isMobile ? 'md' : 'sm'"
+          variant="primary"
+          :icon="Plus"
+          title="Renderizado mediante el slot #toolbar-actions (toolbar en reposo)"
+          @click="notifySlot('#toolbar-actions', 'Acción global en el toolbar en reposo (sin registros seleccionados).')"
+        >
+          Nuevo (#toolbar-actions)
+        </AliceButton>
+      </template>
+
+      <template v-if="hasSelectionEnabled" #selection-actions="{ selected }">
+        <AliceButton
+          size="sm"
+          variant="primary"
+          design="ghost"
+          :icon="Pencil"
+          title="Renderizado mediante el slot #selection-actions (al seleccionar filas)"
+          @click="notifySlot('#selection-actions', `Editar ${selected.length} registro(s) seleccionado(s).`)"
+        >
+          Editar (#selection-actions)
+        </AliceButton>
+        <AliceButton
+          size="sm"
+          variant="error"
+          design="ghost"
+          :icon="Trash2"
+          title="Renderizado mediante el slot #selection-actions (al seleccionar filas)"
+          @click="notifySlot('#selection-actions', `Eliminar ${selected.length} registro(s) seleccionado(s).`)"
+        >
+          Eliminar
+        </AliceButton>
+      </template>
+    </AliceTable>
   </div>
 </template>

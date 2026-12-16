@@ -89,6 +89,13 @@ export interface PropSpec {
   description: string
 }
 
+export interface SlotSpec {
+  name: string
+  scope?: string
+  state?: string
+  description: string
+}
+
 export interface DemoOption {
   key: string
   label: string
@@ -132,6 +139,7 @@ export interface ComponentDoc {
     | 'Vistas'
     | 'Configuración'
   props: PropSpec[]
+  slots?: SlotSpec[]
   demoOptions: DemoOption[]
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   codeTemplate: (options: Record<string, any>) => string

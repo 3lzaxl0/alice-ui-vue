@@ -85,12 +85,12 @@ function handleFilter() {
       @update:selected="emit('update:selected', $event)"
     >
       <!-- Reenvío de slots específicos de AliceTable para acciones -->
-      <template #toolbar-actions="slotProps">
+      <template v-if="$slots['table-actions']" #toolbar-actions="slotProps">
         <slot name="table-actions" v-bind="slotProps" />
       </template>
 
-      <template #selection-actions>
-        <slot name="selection-actions" />
+      <template v-if="$slots['selection-actions']" #selection-actions="slotProps">
+        <slot name="selection-actions" v-bind="slotProps" />
       </template>
 
       <!-- Reenvío dinámico de slots para columnas personalizadas -->

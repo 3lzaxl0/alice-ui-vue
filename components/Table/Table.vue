@@ -551,10 +551,10 @@ defineExpose({
         @apply-variant="applyVariant"
         @save-state="saveState"
       >
-        <template #selection-actions>
+        <template v-if="$slots['selection-actions']" #selection-actions>
           <slot name="selection-actions" :selected="Array.from(selectedSet)" />
         </template>
-        <template #toolbar-actions="slotProps">
+        <template v-if="$slots['toolbar-actions']" #toolbar-actions="slotProps">
           <slot name="toolbar-actions" v-bind="slotProps" />
         </template>
       </TableToolbar>

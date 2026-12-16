@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { AliceListView, AliceInput, AliceSelect, addAliceToast, type Column } from '@shared/alice-ui'
+import { Plus, Trash2 } from 'lucide-vue-next'
+import { AliceListView, AliceButton, AliceBadge, AliceFlex, AliceText, AliceInput, AliceSelect, addAliceToast, type Column } from '@shared/alice-ui'
 
 interface ShowcaseItem {
   label: string
@@ -57,10 +58,25 @@ function onFilter() {
     type: 'success'
   })
 }
+
+function notifySlot(slotName: string, message: string) {
+  addAliceToast({
+    title: `Slot ${slotName}`,
+    message,
+    type: 'info',
+  })
+}
 </script>
 
 <template>
-  <div class="w-full h-[450px] flex flex-col">
+  <div class="w-full h-[470px] flex flex-col gap-2">
+    <AliceFlex justify="end" align="center" :wrap="true" gap="xs">
+      <AliceText variant="caption" color="muted">Reposo:</AliceText>
+      <AliceBadge label="#table-actions" variant="primary" type="soft" />
+      <AliceText variant="caption" color="muted">· Selección:</AliceText>
+      <AliceBadge label="#selection-actions" variant="warning" type="soft" />
+    </AliceFlex>
+
     <AliceListView
       :table-id="typeof stateProps.tableId === 'string' ? stateProps.tableId : 'list-view-showcase'"
       :columns="columns"
@@ -85,6 +101,31 @@ function onFilter() {
           :options="categoryOptions"
           v-model="filterCategory"
         />
+      </template>
+
+      <template #table-actions="{ isMobile }">
+        <AliceButton
+          :size="isMobile ? 'md' : 'sm'"
+          variant="primary"
+          :icon="Plus"
+          title="Slot #table-actions (toolbar en reposo en AliceListView)"
+          @click="notifySlot('#table-actions', 'Acción global del toolbar en reposo dentro de AliceListView.')"
+        >
+          Nuevo (#table-actions)
+        </AliceButton>
+      </template>
+
+      <template #selection-actions="{ selected }">
+        <AliceButton
+          size="sm"
+          variant="error"
+          design="ghost"
+          :icon="Trash2"
+          title="Slot #selection-actions (toolbar al seleccionar registros)"
+          @click="notifySlot('#selection-actions', `${selected.length} registro(s) seleccionado(s).`)"
+        >
+          Eliminar ({{ selected.length }}) · #selection-actions
+        </AliceButton>
       </template>
     </AliceListView>
   </div>

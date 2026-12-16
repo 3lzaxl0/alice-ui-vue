@@ -43,7 +43,7 @@ const mobileMenuOpen = ref(false)
 
 <template>
   <div
-    class="flex border-b border-gray-100 dark:border-slate-700 shrink-0 relative rounded-t-xl"
+    class="flex min-h-[41px] border-b border-gray-100 dark:border-slate-700 shrink-0 relative rounded-t-xl"
     :class="[hasSelection ? 'bg-primary-50/80 dark:bg-primary-900/40' : 'bg-white dark:bg-transparent']"
   >
     <transition name="alice-zoom" mode="out-in">
@@ -51,16 +51,19 @@ const mobileMenuOpen = ref(false)
       <div
         v-if="hasSelection"
         key="selection"
-        class="flex w-full items-center justify-between px-4 py-2"
+        class="flex w-full min-h-10 items-center justify-between px-4 py-1"
       >
         <div class="text-sm font-bold text-primary-700 dark:text-primary-300">
           {{ selectedCount }} seleccionados
         </div>
 
-        <div class="flex items-center gap-2 min-h-9">
+        <div class="flex items-center gap-1 sm:gap-2 min-h-8">
           <slot name="selection-actions" />
 
-          <div class="w-px h-5 bg-primary-200/50 dark:bg-primary-800/50 mx-1"></div>
+          <div
+            v-if="$slots['selection-actions']"
+            class="w-px h-5 bg-primary-200/50 dark:bg-primary-800/50 mx-1"
+          ></div>
 
           <AliceButton
             variant="primary" design="ghost-subtle"
@@ -77,13 +80,13 @@ const mobileMenuOpen = ref(false)
       <div
         v-else
         key="normal"
-        class="flex w-full items-center justify-between px-4 py-1"
+        class="flex w-full min-h-10 items-center justify-between px-4 py-1"
       >
         <div class="text-sm font-medium text-gray-500 dark:text-gray-400">
           {{ dataCount }} registros
         </div>
 
-        <div class="flex items-center gap-1 sm:gap-2">
+        <div class="flex items-center gap-1 sm:gap-2 min-h-8">
           <!-- Custom Actions (e.g. "Nuevo Registro") on Desktop -->
           <div class="hidden sm:flex items-center gap-2">
             <slot name="toolbar-actions" :is-mobile="false" />

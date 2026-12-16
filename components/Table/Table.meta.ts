@@ -26,6 +26,26 @@ export const tableMeta: ComponentDoc = {
     { name: 'collapsibleGroups', type: 'boolean', default: 'true', description: 'Permite colapsar o expandir los grupos de filas al hacer clic sobre su encabezado de sección.' },
     { name: 'wrap', type: 'boolean', default: 'false', description: 'Habilita salto de línea multilínea en todas las celdas (también disponible por columna mediante `Column.wrap`), acotando las líneas con line-clamp según `rowHeight` (auto 56px) sin romper el scroll virtual.' }
   ],
+  slots: [
+    {
+      name: '#toolbar-actions',
+      state: 'Toolbar en reposo',
+      scope: '{ isMobile: boolean }',
+      description: 'Acciones globales que aparecen en la barra superior de la tabla cuando no hay registros seleccionados (ej. "Nuevo registro"). En móvil se agrupa automáticamente en un menú desplegable y recibe isMobile: true.',
+    },
+    {
+      name: '#selection-actions',
+      state: 'Toolbar con selección',
+      scope: '{ selected: T[] }',
+      description: 'Acciones contextuales/masivas que reemplazan el toolbar al seleccionar uno o más registros (ej. "Aprobar", "Eliminar"). Requiere selectionType="single" o "multiple".',
+    },
+    {
+      name: '#cell-[key]',
+      state: 'Celda de columna',
+      scope: '{ item: T, value: unknown }',
+      description: 'Personaliza el contenido de una columna específica reemplazando [key] por la propiedad key definida en Column<T>.',
+    },
+  ],
   demoOptions: [
     { key: 'loading', label: 'Cargando', type: 'boolean', value: false },
     { key: 'pagination', label: 'Paginación', type: 'boolean', value: true },
@@ -44,9 +64,22 @@ export const tableMeta: ComponentDoc = {
     if (opts.mode && opts.mode !== 'fixed') attrs.push(`    mode="${opts.mode}"`)
 
     const attrsStr = attrs.length > 0 ? '\n' + attrs.join('\n') + '\n  ' : ' '
+    const hasSelection = opts.selectionType && opts.selectionType !== 'none'
+    const iconImports = hasSelection ? 'Plus, Trash2' : 'Plus'
+    const selectionSlotBlock = hasSelection
+      ? `
+    <!-- Botones del toolbar al seleccionar uno o más registros -->
+    <template #selection-actions="{ selected }">
+      <AliceButton size="sm" variant="error" design="ghost" :icon="Trash2">
+        Eliminar ({{ selected.length }})
+      </AliceButton>
+    </template>`
+      : ''
+
     return `<script setup lang="ts">
 import { ref } from 'vue'
-import { AliceTable, type Column } from '@shared/alice-ui'
+import { ${iconImports} } from 'lucide-vue-next'
+import { AliceTable, AliceButton, type Column } from '@shared/alice-ui'
 
 interface Item {
   id: number
@@ -79,7 +112,14 @@ const selectedItems = ref<Item[]>([])
     :data="items"
     v-model:selected="selectedItems"
     table-id="demo-table"
-  />
+  >
+    <!-- Botones del toolbar en reposo (sin selección) -->
+    <template #toolbar-actions="{ isMobile }">
+      <AliceButton :size="isMobile ? 'md' : 'sm'" variant="primary" :icon="Plus">
+        Nuevo
+      </AliceButton>
+    </template>${selectionSlotBlock}
+  </AliceTable>
 </template>`
   },
   showcaseSections: [
