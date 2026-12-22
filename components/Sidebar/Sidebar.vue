@@ -150,7 +150,7 @@ function handleRoleChange(value: string | number) {
   </Transition>
 
   <aside
-    class="fixed inset-y-0 left-0 flex flex-col h-screen transition-[transform,width] duration-300 ease-in-out lg:translate-x-0"
+    class="fixed inset-y-0 left-0 flex flex-col h-dvh max-h-dvh overflow-hidden transition-[transform,width] duration-300 ease-in-out lg:translate-x-0"
     :class="[
       isMobileOpen ? 'z-alice-sidebar-mobile' : 'z-30',
       // Mobile: Drawer transform + styles (needs background)
@@ -190,17 +190,17 @@ function handleRoleChange(value: string | number) {
 
 
     <!-- Body -->
-    <div class="flex-1 overflow-y-auto px-3 flex flex-col gap-1 custom-scrollbar-sm pt-4">
+    <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 flex flex-col gap-1 custom-scrollbar-sm pt-4">
       <slot :expanded="expanded"></slot>
     </div>
 
     <!-- Divider -->
-    <div class="px-3 mt-auto">
-      <div class="h-px bg-gray-200/20 dark:bg-white/10 w-full mt-4"></div>
+    <div class="px-3 shrink-0">
+      <div class="h-px bg-gray-200/20 dark:bg-white/10 w-full mt-2"></div>
     </div>
 
     <!-- Footer -->
-    <div class="p-3 flex flex-col gap-2">
+    <div class="p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shrink-0 flex flex-col gap-2">
       <slot name="footer" :expanded="expanded"></slot>
 
       <!-- Theme & Color Customization -->

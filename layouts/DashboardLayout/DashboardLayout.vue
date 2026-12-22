@@ -85,7 +85,7 @@ function handleSwitchRole(code: string) {
 </script>
 
 <template>
-  <div class="min-h-screen bg-gray-50 dark:bg-slate-950 flex flex-col lg:flex-row">
+  <div class="h-dvh overflow-hidden bg-gray-50 dark:bg-slate-950 flex flex-col lg:flex-row">
     <!-- Navigation Sidebar -->
     <AliceSidebar :title="sidebarTitle" :persistence="persistence" :user-name="userName"
       :active-role-code="activeRoleCode" :user-roles="userRoles" :show-theme-toggle="showThemeToggle"
@@ -101,7 +101,7 @@ function handleSwitchRole(code: string) {
     </AliceSidebar>
 
     <!-- Main Content Area -->
-    <main class="flex-1 transition-all duration-300 relative p-2 md:py-4 md:pe-4 md:ps-1 overflow-hidden h-screen"
+    <main class="flex-1 min-h-0 transition-all duration-300 relative p-2 md:py-4 md:pe-4 md:ps-1 overflow-hidden lg:h-dvh"
       style="contain: layout;">
       <!-- Floating Card Container -->
       <div
