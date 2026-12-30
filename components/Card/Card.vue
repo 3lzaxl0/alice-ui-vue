@@ -11,6 +11,7 @@ const props = withDefaults(
     subtitle?: string
     radius?: 'none' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'full'
     shadow?: 'none' | 'sm' | 'md' | 'lg' | 'xl' | '2xl'
+    padding?: 'none' | 'sm' | 'md' | 'lg'
     alignTitle?: 'left' | 'center' | 'right'
     headerVerticalAlign?: 'start' | 'center'
     loading?: boolean
@@ -25,6 +26,7 @@ const props = withDefaults(
     subtitle: '',
     radius: 'lg',
     shadow: 'sm',
+    padding: 'md',
     alignTitle: 'left',
     headerVerticalAlign: undefined,
     loading: false,
@@ -93,6 +95,16 @@ const heightOuterClass = computed(() =>
 const heightContentClass = computed(() =>
   props.height === 'full' || props.scrollable ? 'flex-1 min-h-0 overflow-y-auto custom-scrollbar' : '',
 )
+
+const paddingClass = computed(() => {
+  const map: Record<string, string> = {
+    none: 'p-0',
+    sm: 'px-3 py-2.5',
+    md: 'p-4',
+    lg: 'p-6',
+  }
+  return map[props.padding] || 'p-4'
+})
 </script>
 
 <template>
@@ -122,7 +134,7 @@ const heightContentClass = computed(() =>
     </div>
 
     <!-- Content -->
-    <div class="p-4 flex flex-col gap-3" :class="heightContentClass">
+    <div class="flex flex-col gap-3" :class="[paddingClass, heightContentClass]">
       <slot />
     </div>
 
